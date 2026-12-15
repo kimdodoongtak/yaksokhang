@@ -39,7 +39,7 @@ function BrandSignal() {
   );
 }
 
-// nav: 헤더 오른쪽 메뉴, footer: 본문 아래 푸터. 둘 다 홈페이지만 쓴다
+// nav: 헤더 오른쪽 메뉴, footer: 본문 아래 푸터(홈·약관 페이지)
 export function PageShell({
   children,
   nav,

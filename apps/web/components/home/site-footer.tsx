@@ -1,8 +1,38 @@
 import Link from "next/link";
 import { COMPANY } from "@/lib/company";
 
-// 홈페이지 푸터: 카카오 비즈니스 심사에서 사업자 정보와 채널(서비스) 연관성을 확인하는 자리다
-// tone="warm": 홈(리넨 바탕·초코 글씨). 기본은 다른 안내 페이지의 흰 바탕
+// 사업자 정보 푸터: 카카오 비즈니스 심사에서 사업자 정보와 채널(서비스) 연관성을 확인하는 자리다
+// tone="warm": 서비스 소개(리넨 바탕·초코 글씨). 기본은 약관 페이지의 흰 바탕. 홈은 아래 SiteFooterLine 한 줄
+
+// 홈 맨 아래 작은 한 줄: 사업자 정보와 약관 링크만. 좁은 화면에서는 자연스럽게 줄이 넘어간다
+export function SiteFooterLine() {
+  const parts = [
+    COMPANY.name,
+    `대표 ${COMPANY.representative}`,
+    `사업자등록번호 ${COMPANY.businessNumber}`,
+    COMPANY.address,
+    ...(COMPANY.email ? [COMPANY.email] : []),
+  ];
+  return (
+    <footer className="mx-auto w-full max-w-page px-4 pt-2 pb-6 text-center text-[11px] leading-5 text-sub/80 sm:px-6">
+      <p>
+        {parts.join(" · ")}
+        <span aria-hidden="true"> · </span>
+        {/* 작성지침: 개인정보 처리방침 링크는 굵기로 다른 링크와 구분한다 */}
+        <Link
+          href="/privacy"
+          className="font-extrabold text-sub underline-offset-2 hover:underline"
+        >
+          개인정보 처리방침
+        </Link>
+        <span aria-hidden="true"> · </span>
+        <Link href="/terms" className="underline-offset-2 hover:underline">
+          이용약관
+        </Link>
+      </p>
+    </footer>
+  );
+}
 const TONE = {
   base: {
     box: "border-t border-line bg-paper",
