@@ -144,7 +144,7 @@
   - 첫 화면 components/home/hero-envelope.tsx: 기울어진 가로 봉투. 스크롤만큼 뚜껑(0.03~0.25) → 편지(0.25~0.48) → 탑승권(0.48~0.72)이 나오고 나머지는 누를 여유(구역 높이 2800px). 자동으로 열리지 않고 맨 위면 닫힘. 휠 값을 매 프레임 14%씩 따라가 부드럽게(움직임 줄이기면 바로). 탑승권이 봉투 안이면 visibility: hidden(키보드·화면 읽기에서 빠짐)
   - 사용 흐름 01~05 components/home/step-cards.tsx: 우표·티켓 카드가 sticky로 겹쳐 쌓임(top 78 + 14px씩), 카드마다 기울기 다름. 폴라로이드 안 휴대폰 캡쳐 public/home/shots/(390×844, 로컬 캡쳐 전용 DB에서 예시 약속으로 찍음 — 화면이 바뀌면 다시 찍는다)
   - 마지막 components/home/last-call.tsx: 버터색 판 + 바인더 클립 「약속 만들러 가기」 크림 탑승권(components/home/boarding-ticket.tsx, 첫 화면 탑승권과 같은 부품)
-  - 푸터: SiteFooter tone="warm"(사업자 정보 그대로, 홈·약관 페이지는 기존 흰 바탕)
+  - 푸터: SiteFooter tone="warm"(사업자 정보 그대로, 약관 페이지는 기존 흰 바탕). 홈 `/`은 마지막 커밋(7780ec2)처럼 메뉴·푸터 없이 티켓 카드만(사용자 요청)
 - 소품 PNG는 Figma AI로 만든 이미지(배경 제거 후 webp, public/home/). 코드로 그린 스티커(stickers.tsx)는 삭제
 - 링크 발급 동작은 훅 components/create-promise/use-create-promise.ts로 빼서 홈 「새 약속 만들기」 버튼(create-promise-button.tsx)과 머리 메뉴·두 탑승권이 같이 쓴다. 홈 버튼 이름은 그대로라 E2E는 바꾸지 않음
 - 주의: 글씨를 품은 상자에 filter: drop-shadow를 주면 크롬에서 그 위 글씨가 안 그려지는 경우가 있었다(천 라벨). 그림자는 그림에만 준다
