@@ -3,7 +3,7 @@
 import { useCreatePromise } from "@/components/create-promise/use-create-promise";
 
 // 「약속 만들러 가기」 크림 탑승권. 누르면 새 약속 링크를 만들어 이동한다
-// hero: 첫 화면 봉투 안(봉투 폭 cqw에 맞춰 크기가 바뀐다) / final: 마지막 섹션(고정 크기)
+// 서비스 소개(/about)에서 쓴다. hero: 첫 화면 봉투 안(봉투 폭 cqw에 맞춰 크기가 바뀐다) / final: 마지막 섹션(고정 크기)
 export function BoardingTicket({ variant }: { variant: "hero" | "final" }) {
   const { create, pending, failure } = useCreatePromise();
   const hero = variant === "hero";

@@ -6,7 +6,7 @@ import { callApi } from "@/components/create-promise/api";
 import { RATE_LIMITED_MESSAGE } from "@/lib/limit/notice";
 
 // 새 약속 만들기: MEMBER-API-09로 링크만 발급하고 /p/{token}으로 이동한다
-// 홈의 머리 메뉴·첫 화면 탑승권·마지막 탑승권이 같이 쓴다
+// 홈 「새 약속 만들기」 버튼과 서비스 소개의 머리 메뉴·탑승권 두 장이 같이 쓴다
 export function useCreatePromise() {
   const router = useRouter();
   const [pending, setPending] = useState(false);

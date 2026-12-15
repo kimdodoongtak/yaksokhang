@@ -12,7 +12,7 @@ import stamp from "@/public/home/stamp.webp";
 
 // 첫 화면: 기울어진 가로 봉투. 스크롤을 내리는 만큼 뚜껑이 열리고 → 편지가 올라오고 → 탑승권이 편지 위로 나온다
 // 저절로 열리지 않는다. 맨 위로 올리면 다시 닫힌다. 탑승권이 다 나온 뒤에도 한동안 화면이 멈춰 있어 누를 여유가 있다
-// 진행값은 CSS 변수(--flap·--lift·--tk)로 넣고 움직임은 app/home.css가 그린다
+// 진행값은 CSS 변수(--flap·--lift·--tk)로 넣고 움직임은 app/about/travel.css가 그린다
 
 // 스크롤 진행값 p(0~1) 구간: 뚜껑 0.03~0.25 → 편지 0.25~0.48 → 탑승권 0.48~0.72, 나머지는 누를 여유
 function seg(p: number, a: number, b: number) {

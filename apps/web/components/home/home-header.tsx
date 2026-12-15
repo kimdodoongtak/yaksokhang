@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { useCreatePromise } from "@/components/create-promise/use-create-promise";
 import { COMPANY } from "@/lib/company";
 
-// 홈페이지 머리 메뉴(GNB): 알약 모양 띠. 로고 / 서비스 소개 · 문의하기 · 약속 만들기
+// 서비스 소개(/about) 머리 메뉴(GNB): 알약 모양 띠. 로고(홈으로) / 문의하기 · 약속 만들기
 // 아래로 내리면 숨어 카드를 가리지 않고, 위로 올리면 다시 나온다
 const LINK =
   "flex min-h-11 items-center rounded-full px-2.5 text-[13px] font-bold text-[#432f2e] no-underline hover:text-[#5f7488] focus-visible:outline-2 focus-visible:outline-[#5f7488] sm:px-3 sm:text-sm";
@@ -52,9 +52,6 @@ export function HomeHeader() {
           <span className="text-base font-bold tracking-[0.06em] text-[#432f2e]">약속행</span>
         </Link>
         <nav aria-label="주요 메뉴" className="flex items-center gap-0.5 sm:gap-1">
-          <Link href="/about" className={LINK}>
-            서비스 소개
-          </Link>
           {COMPANY.email && (
             <a href={`mailto:${COMPANY.email}`} className={LINK}>
               문의하기
