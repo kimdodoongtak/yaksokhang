@@ -132,3 +132,18 @@
 - E2E 요일 의존 수정: 한 주씩 넘기기 뒤 "내일~글피가 한 화면" 가정이 목·금요일에 깨짐. 다른 주 날짜는 showDay로 넘긴 뒤 누르고, 이틀에 걸친 끌기는 같은 주인 이틀(pairDay: 토요일이면 하루 미룸)을 쓴다. host-manage 날짜 칸 수는 서랍을 닫고 모든 주를 넘겨 가며 센다
 - 사이드바(좁은 화면은 ☰ 서랍) 안 「초대 링크 복사」 버튼(사용자 요청, components/result/invite-copy.tsx): 모집 중(stage 1)에만 일정 카드와 명단 사이에 둔다. 누르면 「복사했어요」로 2.5초 바뀌고, 클립보드를 못 쓰면 링크 입력란을 보여 준다. E2E: tests/e2e/invite-copy.spec.ts
 - 넓은 화면 시각 열 36 → 44px(grid-frame.tsx `--time-col`, 폰은 36px 그대로): 브라우저 배율을 줄여 글자가 상대적으로 커질 때 시각 글자가 칸과 겹치던 문제. 글자를 15px로 키워 흉내 내 겹치지 않음을 확인
+
+## 홈 새 디자인 — 여행 편지 (2026-12-16, 사용자 확정 스케치를 옮김)
+
+- 콘셉트: 여행을 떠나는 편지 + 포근한 실물 소품. 팔레트 리넨 #f4efe7 · 블루 #c4dae8 · 버터 #feefb8 · 스모키 블루 #8c9dad · 초코 #432f2e(글씨). 홈에만 적용하고 앱 화면 토큰(globals.css)은 그대로
+- 글꼴(사용자 선택 「명조 감성」, 홈에서만 읽음 — app/page.tsx next/font/google, 빌드 때 받아 자체 배포): 제목·본문 Gowun Batang, 손글씨 Nanum Pen Script, 영문 필기체 Pinyon Script, 타자기 Courier Prime. 한글 글꼴은 preload: false
+- 구성(app/page.tsx, 스타일은 app/home.css — 클래스는 모두 hm-)
+  - 머리 메뉴 components/home/home-header.tsx: 알약 모양, 서비스 소개(/about) · 문의하기(mailto, COMPANY.email) · 「약속 만들기」 버튼(링크 발급). 아래로 내리면 숨고 위로 올리면 나온다
+  - 첫 화면 components/home/hero-envelope.tsx: 기울어진 가로 봉투. 스크롤만큼 뚜껑(0.03~0.25) → 편지(0.25~0.48) → 탑승권(0.48~0.72)이 나오고 나머지는 누를 여유(구역 높이 2800px). 자동으로 열리지 않고 맨 위면 닫힘. 휠 값을 매 프레임 14%씩 따라가 부드럽게(움직임 줄이기면 바로). 탑승권이 봉투 안이면 visibility: hidden(키보드·화면 읽기에서 빠짐)
+  - 사용 흐름 01~05 components/home/step-cards.tsx: 우표·티켓 카드가 sticky로 겹쳐 쌓임(top 78 + 14px씩), 카드마다 기울기 다름. 폴라로이드 안 휴대폰 캡쳐 public/home/shots/(390×844, 로컬 캡쳐 전용 DB에서 예시 약속으로 찍음 — 화면이 바뀌면 다시 찍는다)
+  - 마지막 components/home/last-call.tsx: 버터색 판 + 바인더 클립 「약속 만들러 가기」 크림 탑승권(components/home/boarding-ticket.tsx, 첫 화면 탑승권과 같은 부품)
+  - 푸터: SiteFooter tone="warm"(사업자 정보 그대로, 다른 안내 페이지는 기존 흰 바탕)
+- 소품 PNG는 Figma AI로 만든 이미지(배경 제거 후 webp, public/home/). 코드로 그린 스티커(stickers.tsx)는 삭제
+- 「새 약속 만들기」 버튼(create-promise-button.tsx)은 훅 components/create-promise/use-create-promise.ts로 바꿔 머리 메뉴·두 탑승권이 같이 쓴다. E2E 2곳(full-flow·login-limit)은 머리 메뉴 「약속 만들기」 버튼(exact)으로
+- 주의: 글씨를 품은 상자에 filter: drop-shadow를 주면 크롬에서 그 위 글씨가 안 그려지는 경우가 있었다(천 라벨). 그림자는 그림에만 준다
+- 확인: eslint·prettier 통과, tsc는 swr 미설치 2건 외 오류 없음(이 PC node_modules에 swr이 없음 — npm install 필요). 별도 폴더 dev 서버로 1280×800·390×844에서 단계별 캡쳐를 눈으로 확인, 머리 메뉴 버튼 실패 안내 확인. 통합 테스트(test:e2e)와 build는 아직 안 돌림

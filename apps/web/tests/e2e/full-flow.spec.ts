@@ -59,14 +59,14 @@ test("약속 만들기부터 취소까지 한 약속의 전체 흐름 @smoke", a
   let inviteUrl = "";
   let inviteToken = "";
   let promiseId = "";
-  await test.step("방장: 홈 → 새 약속 만들기 → 방장 등록 → 설정 → 완료", async () => {
+  await test.step("방장: 홈 → 약속 만들기 → 방장 등록 → 설정 → 완료", async () => {
     await hp.goto("/");
     // 미리보기 smoke는 이 PC의 IP 하나로 모여 링크 발급(1분 10회)에 걸릴 수 있다 — 429면 기다렸다 다시 누른다(R-41)
     await clickWithRateLimitRetry(
       hp,
-      () => hp.getByRole("button", { name: "새 약속 만들기" }).click(),
+      () => hp.getByRole("button", { name: "약속 만들기", exact: true }).click(),
       (url, method) => method === "POST" && url.pathname === "/api/v1/links",
-      "화면 새 약속 만들기",
+      "화면 약속 만들기",
     );
     await expect(text(hp, REGISTER_HOST_TITLE)).toBeVisible();
     inviteToken = decodeURIComponent(new URL(hp.url()).pathname.split("/").pop()!);

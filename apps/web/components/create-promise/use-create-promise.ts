@@ -2,17 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/common/ui";
 import { callApi } from "@/components/create-promise/api";
 import { RATE_LIMITED_MESSAGE } from "@/lib/limit/notice";
 
-// MEMBER-API-09로 링크만 발급하고 /p/{token}으로 이동한다
-export function CreatePromiseButton() {
+// 새 약속 만들기: MEMBER-API-09로 링크만 발급하고 /p/{token}으로 이동한다
+// 홈의 머리 메뉴·첫 화면 탑승권·마지막 탑승권이 같이 쓴다
+export function useCreatePromise() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
   async function create() {
+    if (pending) return;
     setPending(true);
     setFailure(null);
     const result = await callApi<{ inviteToken: string }>("/api/v1/links", { method: "POST" });
@@ -30,16 +31,5 @@ export function CreatePromiseButton() {
     );
   }
 
-  return (
-    <>
-      <Button onClick={create} disabled={pending} aria-busy={pending}>
-        {pending ? "만드는 중…" : "새 약속 만들기"}
-      </Button>
-      {failure && (
-        <p role="alert" className="mt-2 text-sm text-danger">
-          {failure}
-        </p>
-      )}
-    </>
-  );
+  return { create, pending, failure };
 }

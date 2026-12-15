@@ -1,0 +1,263 @@
+/* 약속행 홈(app/page.tsx) 전용 스타일. 다른 화면과 섞이지 않게 모든 클래스는 hm- 로 시작한다
+   팔레트: 리넨 #f4efe7 · 블루 #c4dae8 · 버터 #feefb8 · 스모키 블루 #8c9dad · 초코 #432f2e
+   cqw: 첫 화면 봉투(.hm-stage) 폭의 1%. 봉투 크기에 맞춰 안의 소품이 같이 커지고 작아진다 */
+
+.hm-root {
+  --f-title: var(--font-hm-batang), serif;
+  --f-body: var(--font-hm-batang), serif;
+  --f-hand: var(--font-hm-pen), cursive;
+  --f-script: var(--font-hm-pinyon), cursive;
+  --f-mono: var(--font-hm-courier), monospace;
+  font-family: var(--f-body);
+  color: #432f2e;
+  background: #f4efe7;
+}
+.hm-root :is(h1, h2, h3) {
+  font-family: var(--f-title);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.hm-root :is(p, dd) {
+  text-wrap: pretty;
+}
+.hm-title {
+  font-family: var(--f-title);
+}
+.hm-hand {
+  font-family: var(--f-hand);
+}
+.hm-script {
+  font-family: var(--f-script);
+}
+.hm-mono {
+  font-family: var(--f-mono);
+}
+
+/* 종이 질감: 위에 잡티를 곱하기로 얇게 깐다 */
+.hm-tex {
+  position: relative;
+}
+.hm-tex::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: url(/home/grain.svg);
+  mix-blend-mode: multiply;
+  opacity: 0.14;
+}
+.hm-pp {
+  background-image: url(/home/paper.webp);
+  background-size: 40cqw;
+  background-blend-mode: multiply;
+}
+
+/* 머리 메뉴: 아래로 내리면 숨고, 위로 올리면 다시 나온다 */
+.hm-hdr {
+  transition: transform 0.35s ease;
+}
+.hm-hdr[data-hide] {
+  transform: translateY(-140%);
+}
+
+/* ── 첫 화면: 스크롤하는 만큼 봉투가 열리고 편지와 탑승권이 올라온다 (값은 hero-envelope.tsx가 넣는다) */
+.hm-hero-view {
+  height: min(100vh, 900px);
+  height: min(100svh, 900px);
+}
+.hm-stage {
+  position: relative;
+  width: min(960px, 92vw, calc(min(100vh, 900px) * 1.05));
+  container-type: inline-size;
+  rotate: -3deg;
+}
+.hm-spacer {
+  height: 28cqw;
+}
+.hm-env {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+}
+.hm-prop {
+  position: absolute;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgb(67 47 46 / 0.16));
+}
+.hm-flapw {
+  z-index: 5;
+  transform-origin: top;
+  transform-style: preserve-3d;
+  transform: perspective(1800px) rotateX(calc(var(--flap, 0) * 180deg));
+}
+[data-fz="back"] .hm-flapw {
+  z-index: 1;
+}
+.hm-face {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+}
+.hm-letter,
+.hm-flapw,
+.hm-tkw {
+  will-change: transform;
+}
+.hm-letter {
+  transform: translateY(calc(var(--lift, 0) * -22cqw));
+}
+.hm-tkw {
+  --tkw: max(58cqw, 300px);
+  --tkh: max(76px, 15cqw);
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 30cqw;
+  width: var(--tkw);
+  margin-left: calc(var(--tkw) / -2);
+  opacity: calc(var(--tk, 0) * 6);
+  transform: translateY(calc(var(--tk, 0) * -55cqw)) rotate(calc(var(--tk, 0) * -1.5deg));
+}
+/* 봉투 안에 있을 때는 키보드·화면 읽기에서도 빠진다(머리 메뉴와 마지막 탑승권으로 만들 수 있다) */
+[data-tk="off"] .hm-tkw {
+  visibility: hidden;
+}
+
+/* ── 탑승권(A 크림): 절취선 위아래에 반달 홈을 판다 */
+.hm-tk {
+  -webkit-mask:
+    radial-gradient(circle var(--n) at calc(100% - var(--sw)) 0, #0000 97%, #000) top / 100% 51%
+      no-repeat,
+    radial-gradient(circle var(--n) at calc(100% - var(--sw)) 100%, #0000 97%, #000) bottom / 100%
+      51% no-repeat;
+  mask:
+    radial-gradient(circle var(--n) at calc(100% - var(--sw)) 0, #0000 97%, #000) top / 100% 51%
+      no-repeat,
+    radial-gradient(circle var(--n) at calc(100% - var(--sw)) 100%, #0000 97%, #000) bottom / 100%
+      51% no-repeat;
+}
+.hm-tk-h {
+  --n: max(8px, 1.4cqw);
+  --sw: max(92px, 13cqw);
+}
+.hm-tk-f {
+  --n: 14px;
+  --sw: 128px;
+}
+.hm-tk:focus-visible {
+  outline: none;
+}
+.hm-tk-wrap:has(.hm-tk:focus-visible) {
+  outline: 3px solid #5f7488;
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.hm-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #8fb0cf 0 10px,
+    #fffaf0 10px 16px,
+    #f1d27a 16px 26px,
+    #fffaf0 26px 32px
+  );
+}
+.hm-barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    #432f2e 0 1px,
+    transparent 1px 3px,
+    #432f2e 3px 5px,
+    transparent 5px 6px
+  );
+}
+/* 휴대폰처럼 봉투가 좁으면 탑승권을 넓히고 안쪽 여백을 늘린다 */
+@container (max-width: 560px) {
+  .hm-tkw {
+    --tkw: 84cqw;
+    --tkh: 108px;
+  }
+  .hm-tk-h {
+    --sw: 104px;
+  }
+  .hm-tk-h .hm-tk-body {
+    padding: 16px 18px 16px 20px;
+    gap: 7px;
+  }
+  .hm-tk-h .hm-tk-stub {
+    gap: 7px;
+    padding: 12px 0;
+  }
+}
+
+/* 휴대폰: 마지막 탑승권도 글씨 칸을 넓힌다(제목이 한 줄에 들어가게) */
+@media (max-width: 520px) {
+  .hm-tk-f {
+    --sw: 96px;
+  }
+  .hm-tk-f .hm-tk-body {
+    padding: 28px 16px 28px 20px !important;
+    gap: 10px !important;
+  }
+  .hm-tk-f .hm-tk-title {
+    font-size: 22px !important;
+    white-space: nowrap;
+  }
+  .hm-tk-f .hm-tk-meta {
+    font-size: 10px !important;
+    letter-spacing: 0.06em !important;
+  }
+  .hm-tk-f .hm-tk-stub b {
+    padding: 7px 12px !important;
+    font-size: 14px !important;
+  }
+  .hm-tk-f .hm-tk-stub i {
+    width: 56px !important;
+  }
+}
+
+/* ── 사용 흐름 카드: 겹쳐 쌓이는 우표·티켓. 번호 칸 오른쪽 경계에 반달 홈 */
+.hm-card {
+  position: sticky;
+}
+.hm-tcard {
+  padding: 10px;
+  border-radius: 18px;
+  -webkit-mask:
+    radial-gradient(circle 15px at 122px 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 15px at 122px 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 15px at 122px 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 15px at 122px 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.hm-stub-code {
+  writing-mode: vertical-rl;
+}
+@media (max-width: 640px) {
+  .hm-tcard {
+    -webkit-mask: none;
+    mask: none;
+  }
+  .hm-stub {
+    flex-basis: 100% !important;
+    flex-direction: row !important;
+    padding: 16px 20px !important;
+    border-right: 0 !important;
+    border-bottom: 2px dotted #8c9dad;
+  }
+  .hm-stub-code {
+    writing-mode: horizontal-tb;
+  }
+  .hm-hide-m {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-hdr {
+    transition: none;
+  }
+}
