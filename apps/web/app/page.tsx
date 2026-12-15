@@ -1,13 +1,12 @@
 import { CreatePromiseButton } from "@/components/create-promise/create-promise-button";
 import { PageShell } from "@/components/common/ui";
-import { HomeNav } from "@/components/home/home-nav";
-import { SiteFooter } from "@/components/home/site-footer";
+import { SiteFooterLine } from "@/components/home/site-footer";
 
 // 약속행 홈 티켓 (yaksok_hs 「home-ticket」): 파란 띠 → 본문 → 점선 아래 바코드
-// 문구·버튼(새 약속 만들기)·동작은 zeus 그대로다. 서비스 소개(/about)는 여행 편지 디자인
+// 문구·버튼(새 약속 만들기)·동작은 zeus 그대로다. 맨 아래는 사업자 정보 한 줄(SiteFooterLine)
 export default function Home() {
   return (
-    <PageShell nav={<HomeNav />} footer={<SiteFooter />}>
+    <PageShell footer={<SiteFooterLine />}>
       <div className="mx-auto max-w-card sm:mt-[6vh]">
         <section
           aria-labelledby="home-title"
