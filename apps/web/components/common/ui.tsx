@@ -8,7 +8,7 @@ import { JourneyProgress, type JourneyStage } from "@/components/common/journey"
 // 색·크기·모서리는 app/globals.css 토큰만 쓴다
 
 // 약속행 헤더: 흰 띠 없이 페이지 바탕 위에 신호등 로고(yaksok_hs 「brand-signal」)를 둔다. 폭은 본문과 맞춘다
-export function Header() {
+export function Header({ nav }: { nav?: ReactNode }) {
   return (
     <header>
       <div className="mx-auto flex h-14 w-full max-w-page items-center justify-between gap-4 px-4 sm:h-header sm:px-6">
@@ -19,7 +19,10 @@ export function Header() {
           <BrandSignal />
           약속행
         </Link>
-        <IdentityLabel />
+        <div className="flex items-center gap-1">
+          {nav}
+          <IdentityLabel />
+        </div>
       </div>
     </header>
   );
@@ -36,13 +39,23 @@ function BrandSignal() {
   );
 }
 
-export function PageShell({ children }: { children: ReactNode }) {
+// nav: 헤더 오른쪽 메뉴, footer: 본문 아래 푸터. 둘 다 홈페이지만 쓴다
+export function PageShell({
+  children,
+  nav,
+  footer,
+}: {
+  children: ReactNode;
+  nav?: ReactNode;
+  footer?: ReactNode;
+}) {
   return (
     <IdentityProvider>
-      <Header />
+      <Header nav={nav} />
       <main className="mx-auto w-full max-w-page flex-1 px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-16">
         {children}
       </main>
+      {footer}
     </IdentityProvider>
   );
 }

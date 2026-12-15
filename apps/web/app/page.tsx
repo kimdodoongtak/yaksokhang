@@ -1,43 +1,52 @@
-import { CreatePromiseButton } from "@/components/create-promise/create-promise-button";
-import { PageShell } from "@/components/common/ui";
+import { Courier_Prime, Gowun_Batang, Nanum_Pen_Script, Pinyon_Script } from "next/font/google";
+import { HeroEnvelope } from "@/components/home/hero-envelope";
+import { HomeHeader } from "@/components/home/home-header";
+import { LastCall } from "@/components/home/last-call";
+import { SiteFooter } from "@/components/home/site-footer";
+import { StepCards } from "@/components/home/step-cards";
+import "./home.css";
 
-// 약속행 홈 티켓 (yaksok_hs 「home-ticket」): 파란 띠 → 본문 → 점선 아래 바코드
-// 문구·버튼(새 약속 만들기)·동작은 zeus 그대로다
+// 약속행 홈: 여행 편지 콘셉트. 봉투(첫 화면) → 사용 흐름 01~05 → 마지막 탑승권 → 푸터
+// 홈 글꼴은 이 페이지에서만 읽는다(빌드 때 받아 우리 사이트에서 보낸다). 한글 글꼴은 글자 묶음별로 나눠 받아 미리 읽지 않는다
+const batang = Gowun_Batang({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+  variable: "--font-hm-batang",
+});
+const pen = Nanum_Pen_Script({
+  weight: "400",
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+  variable: "--font-hm-pen",
+});
+const pinyon = Pinyon_Script({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-hm-pinyon",
+});
+const courier = Courier_Prime({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-hm-courier",
+});
+
 export default function Home() {
   return (
-    <PageShell>
-      <div className="mx-auto max-w-card sm:mt-[6vh]">
-        <section
-          aria-labelledby="home-title"
-          className="overflow-hidden rounded-card border border-line bg-paper shadow-[0_8px_24px_#1f2b4308]"
-        >
-          <p className="bg-blue px-5 py-3.5 text-[10px] font-bold tracking-[0.1em] text-white">
-            YAKSOK / MEETING PASS
-          </p>
-          <div className="px-[22px] py-7">
-            <p className="text-xs text-sub">함께 만날 시간을 정해요</p>
-            <h1 id="home-title" className="mt-2.5 mb-5 text-[27px] leading-snug">
-              우리 언제 만날까요?
-            </h1>
-            <p className="text-sm leading-7 break-keep text-sub">
-              링크 하나로 모두가 가능한 시간을 함께 찾아요.
-            </p>
-            <div className="mt-6">
-              <CreatePromiseButton />
-            </div>
-          </div>
-          <footer
-            aria-hidden="true"
-            className="flex items-center justify-between border-t border-dashed border-line px-[22px] py-5 text-[10px] text-blue"
-          >
-            <span>SEE YOU SOON</span>
-            <i className="block h-6 w-[100px] bg-[repeating-linear-gradient(90deg,var(--color-text)_0_1px,transparent_1px_3px,var(--color-text)_3px_5px,transparent_5px_7px)]" />
-          </footer>
-        </section>
-        <p className="mt-6 text-center text-sm leading-6 break-keep text-sub">
-          초대받았다면 전달받은 링크를 열어 참여해 주세요.
-        </p>
-      </div>
-    </PageShell>
+    <div
+      className={`hm-root hm-tex ${batang.variable} ${pen.variable} ${pinyon.variable} ${courier.variable}`}
+    >
+      <HomeHeader />
+      <main>
+        <HeroEnvelope />
+        <StepCards />
+        <LastCall />
+      </main>
+      <SiteFooter tone="warm" />
+    </div>
   );
 }

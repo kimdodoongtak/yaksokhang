@@ -47,7 +47,7 @@ test("홈: 링크 발급 요청이 너무 많으면 안내한다", async ({ seed
   }
   const { page } = await app.blank("방장", { ip });
   await page.goto("/");
-  await page.getByRole("button", { name: "새 약속 만들기" }).click();
+  await page.getByRole("button", { name: "약속 만들기", exact: true }).click();
   await expect(alertWith(page, "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.")).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 });
