@@ -1,4 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
+import { CardStackFit } from "@/components/home/card-stack-fit";
 import heart from "@/public/home/heart.webp";
 import shot1 from "@/public/home/shots/01-join.webp";
 import shot2 from "@/public/home/shots/02-created.webp";
@@ -125,6 +126,7 @@ export function StepCards() {
           <StepCard key={s.no} step={s} index={i} />
         ))}
       </ol>
+      <CardStackFit />
     </section>
   );
 }
@@ -133,7 +135,8 @@ function StepCard({ step: s, index: i }: { step: Step; index: number }) {
   const look = LOOK[i];
   return (
     <li
-      className="hm-card mx-auto mb-[160px]"
+      className="hm-card mx-auto mb-[160px] max-sm:mb-[112px]"
+      data-top={78 + i * 14}
       style={{
         top: 78 + i * 14,
         rotate: look.tilt,
@@ -152,7 +155,9 @@ function StepCard({ step: s, index: i }: { step: Step; index: number }) {
             className="hm-stub box-border flex flex-[0_0_112px] flex-col items-center justify-between gap-6 border-r-2 border-dotted border-[#8c9dad] py-7"
           >
             <span className="hm-mono text-[11px] tracking-[0.24em] text-[#5f7488]">NO.</span>
-            <b className="hm-mono text-[46px] leading-none text-[#432f2e]">{s.no}</b>
+            <b className="hm-mono text-[46px] leading-none text-[#432f2e] max-sm:text-[34px]">
+              {s.no}
+            </b>
             <span className="hm-mono hm-stub-code text-xs tracking-[0.3em] text-[#5f7488]">
               {s.code}
             </span>
@@ -164,30 +169,33 @@ function StepCard({ step: s, index: i }: { step: Step; index: number }) {
             </svg>
           </div>
 
-          <div className="flex min-w-0 flex-[1_1_520px] flex-wrap items-center gap-x-[clamp(40px,6vw,80px)] gap-y-12 px-[clamp(28px,5vw,64px)] py-[clamp(28px,3.6vw,44px)]">
+          <div className="flex min-w-0 flex-[1_1_520px] flex-wrap items-center gap-x-[clamp(40px,6vw,80px)] gap-y-12 px-[clamp(28px,5vw,64px)] py-[clamp(28px,3.6vw,44px)] max-sm:gap-y-7 max-sm:px-[22px] max-sm:pt-5 max-sm:pb-8">
             {/* 설명 */}
             <div className="min-w-0 flex-[1_1_300px]">
-              <p className="hm-script m-0 text-3xl text-[#5f7488]" aria-hidden="true">
+              <p
+                className="hm-script m-0 text-3xl text-[#5f7488] max-sm:text-2xl"
+                aria-hidden="true"
+              >
                 {s.script}
               </p>
               <h3
                 id={`hm-step-${s.no}`}
-                className="mt-2.5 mb-6 text-[clamp(28px,3.6vw,40px)] leading-[1.3] tracking-[-0.02em]"
+                className="mt-2.5 mb-6 text-[clamp(28px,3.6vw,40px)] leading-[1.3] tracking-[-0.02em] max-sm:mt-1 max-sm:mb-3 max-sm:text-[25px]"
               >
                 <span className="sr-only">{Number(s.no)}단계. </span>
                 {s.title}
               </h3>
-              <p className="m-0 max-w-[430px] text-[17px] leading-[1.85] text-[#6a5552]">
+              <p className="m-0 max-w-[430px] text-[17px] leading-[1.85] text-[#6a5552] max-sm:text-[15px] max-sm:leading-[1.75]">
                 {s.desc}
               </p>
-              <dl className="mt-10 mb-0 grid max-w-[430px] grid-cols-2 border-y-[1.5px] border-dashed border-[#8c9dad]">
+              <dl className="mt-10 mb-0 max-sm:mt-6 grid max-w-[430px] grid-cols-2 border-y-[1.5px] border-dashed border-[#8c9dad]">
                 {s.info.map(([k, v], j) => (
                   <div
                     key={k}
                     className={
                       j === 0
-                        ? "border-r-[1.5px] border-dashed border-[#c9d2dc] py-[18px] pr-4"
-                        : "py-[18px] pl-5"
+                        ? "border-r-[1.5px] border-dashed border-[#c9d2dc] py-[18px] pr-4 max-sm:py-3"
+                        : "py-[18px] pl-5 max-sm:py-3"
                     }
                   >
                     <dt className="hm-mono text-[11px] tracking-[0.14em] text-[#5f7488]">{k}</dt>
@@ -205,8 +213,8 @@ function StepCard({ step: s, index: i }: { step: Step; index: number }) {
                 sizes="120px"
                 className="absolute top-[-16px] left-1/2 z-[2] -ml-[60px] h-auto w-[120px] rotate-3"
               />
-              <figure className="hm-tex m-0 rounded-[26px] bg-[#fffefb] px-3 pt-3 pb-[54px] shadow-[0_1px_2px_rgb(67_47_46/.08),0_10px_20px_rgb(67_47_46/.12)]">
-                <div className="relative box-border h-[392px] w-[196px] overflow-hidden rounded-[34px] border-8 border-[#3a2a29] bg-[#f1f5f8]">
+              <figure className="hm-tex m-0 rounded-[26px] bg-[#fffefb] px-3 pt-3 pb-[54px] max-sm:rounded-[22px] max-sm:px-2.5 max-sm:pt-2.5 max-sm:pb-12 shadow-[0_1px_2px_rgb(67_47_46/.08),0_10px_20px_rgb(67_47_46/.12)]">
+                <div className="relative box-border h-[392px] w-[196px] overflow-hidden rounded-[34px] border-8 max-sm:h-[300px] max-sm:w-[150px] max-sm:rounded-[28px] max-sm:border-[6px] border-[#3a2a29] bg-[#f1f5f8]">
                   <Image
                     src={s.shot}
                     alt={s.shotAlt}
@@ -214,7 +222,7 @@ function StepCard({ step: s, index: i }: { step: Step; index: number }) {
                     className="block h-full w-full object-cover object-top"
                   />
                 </div>
-                <figcaption className="hm-hand absolute inset-x-0 bottom-3.5 text-center text-[22px] text-[#5f7488]">
+                <figcaption className="hm-hand absolute inset-x-0 bottom-3.5 text-center text-[22px] text-[#5f7488] max-sm:bottom-3 max-sm:text-[19px]">
                   {s.memo}
                 </figcaption>
               </figure>

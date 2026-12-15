@@ -96,6 +96,14 @@
 [data-fz="back"] .hm-flapw {
   z-index: 1;
 }
+/* 밀랍 앞·뒷면 바꾸기. 뚜껑의 그림자(filter) 때문에 입체가 납작해져 backface-visibility가 안 먹어서 직접 바꾼다 */
+.hm-seal-back,
+[data-fz="back"] .hm-seal-front {
+  visibility: hidden;
+}
+[data-fz="back"] .hm-seal-back {
+  visibility: visible;
+}
 .hm-face {
   position: absolute;
   inset: 0;
@@ -121,6 +129,9 @@
   margin-left: calc(var(--tkw) / -2);
   opacity: calc(var(--tk, 0) * 6);
   transform: translateY(calc(var(--tk, 0) * -55cqw)) rotate(calc(var(--tk, 0) * -1.5deg));
+  /* 봉투 아래선(봉투 위에서 49cqw) 밑으로는 그리지 않는다. 휴대폰은 탑승권이 봉투보다 길어서
+     봉투에 들어가는 중에 아랫부분이 봉투 밖으로 비쳐 보였다. 올라온 만큼 잘리는 선도 같이 내려간다 */
+  clip-path: inset(-60cqw -60cqw calc(100% - 19cqw - var(--tk, 0) * 55cqw) -60cqw);
 }
 /* 봉투 안에 있을 때는 키보드·화면 읽기에서도 빠진다(머리 메뉴와 마지막 탑승권으로 만들 수 있다) */
 [data-tk="off"] .hm-tkw {
@@ -210,12 +221,20 @@
     font-size: 10px !important;
     letter-spacing: 0.06em !important;
   }
+  /* 바로가기 버튼은 오른쪽 칸 안에 여유 있게 들어가도록 작게 */
+  .hm-tk-f .hm-tk-stub {
+    gap: 6px !important;
+  }
+  .hm-tk-f .hm-tk-stub > span {
+    font-size: 10px !important;
+  }
   .hm-tk-f .hm-tk-stub b {
-    padding: 7px 12px !important;
-    font-size: 14px !important;
+    padding: 5px 10px !important;
+    font-size: 12px !important;
   }
   .hm-tk-f .hm-tk-stub i {
-    width: 56px !important;
+    width: 48px !important;
+    height: 22px !important;
   }
 }
 
@@ -244,7 +263,7 @@
   .hm-stub {
     flex-basis: 100% !important;
     flex-direction: row !important;
-    padding: 16px 20px !important;
+    padding: 12px 18px !important;
     border-right: 0 !important;
     border-bottom: 2px dotted #8c9dad;
   }
@@ -259,5 +278,17 @@
 @media (prefers-reduced-motion: reduce) {
   .hm-hdr {
     transition: none;
+  }
+}
+
+/* 노트북 이상(1024px~): 머리 메뉴·푸터를 뺀 화면 요소를 60% 크기로(사용자 요청)
+   봉투는 폭 상한을 960 → 576px로, 사용 흐름 카드와 마지막 섹션은 통째로 zoom */
+@media (min-width: 1024px) {
+  .hm-stage {
+    width: min(576px, 55vw, calc(min(100vh, 900px) * 0.63));
+  }
+  #how,
+  #go {
+    zoom: 0.6;
   }
 }
