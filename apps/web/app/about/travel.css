@@ -96,6 +96,14 @@
 [data-fz="back"] .hm-flapw {
   z-index: 1;
 }
+/* 밀랍 앞·뒷면 바꾸기. 뚜껑의 그림자(filter) 때문에 입체가 납작해져 backface-visibility가 안 먹어서 직접 바꾼다 */
+.hm-seal-back,
+[data-fz="back"] .hm-seal-front {
+  visibility: hidden;
+}
+[data-fz="back"] .hm-seal-back {
+  visibility: visible;
+}
 .hm-face {
   position: absolute;
   inset: 0;
@@ -121,6 +129,9 @@
   margin-left: calc(var(--tkw) / -2);
   opacity: calc(var(--tk, 0) * 6);
   transform: translateY(calc(var(--tk, 0) * -55cqw)) rotate(calc(var(--tk, 0) * -1.5deg));
+  /* 봉투 아래선(봉투 위에서 49cqw) 밑으로는 그리지 않는다. 휴대폰은 탑승권이 봉투보다 길어서
+     봉투에 들어가는 중에 아랫부분이 봉투 밖으로 비쳐 보였다. 올라온 만큼 잘리는 선도 같이 내려간다 */
+  clip-path: inset(-60cqw -60cqw calc(100% - 19cqw - var(--tk, 0) * 55cqw) -60cqw);
 }
 /* 봉투 안에 있을 때는 키보드·화면 읽기에서도 빠진다(머리 메뉴와 마지막 탑승권으로 만들 수 있다) */
 [data-tk="off"] .hm-tkw {

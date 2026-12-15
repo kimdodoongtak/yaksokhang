@@ -148,7 +148,7 @@ export function HeroEnvelope() {
                 alt=""
                 sizes="14vw"
                 priority
-                className="absolute h-auto"
+                className="hm-seal-front absolute h-auto"
                 style={{
                   left: "50%",
                   bottom: "-6.6cqw",
@@ -156,6 +156,27 @@ export function HeroEnvelope() {
                   marginLeft: "-6.75cqw",
                   backfaceVisibility: "hidden",
                   filter: "drop-shadow(0 3px 3px rgb(40 60 100 / .3))",
+                }}
+              />
+              {/* 밀랍 뒷면: 뚜껑이 반 넘게 열리면 앞면 대신 보인다(travel.css의 data-fz). 같은 모양의 납작한 밀랍에 종이 결이 눌린 자국 */}
+              <div
+                aria-hidden="true"
+                className="hm-seal-back absolute"
+                style={{
+                  left: "50%",
+                  bottom: "-6.6cqw",
+                  width: "13.5cqw",
+                  marginLeft: "-6.75cqw",
+                  aspectRatio: `${seal.width} / ${seal.height}`,
+                  transform: "rotateX(180deg)",
+                  backgroundColor: "#86aae2",
+                  backgroundImage: `${PAPER}, radial-gradient(circle, #93b5e8 58%, #779fdc 72%, #86aae2)`,
+                  backgroundSize: "45% auto, 100% 100%",
+                  backgroundBlendMode: "multiply, normal",
+                  maskImage: `url(${seal.src})`,
+                  maskSize: "100% 100%",
+                  WebkitMaskImage: `url(${seal.src})`,
+                  WebkitMaskSize: "100% 100%",
                 }}
               />
             </div>
