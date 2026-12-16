@@ -28,6 +28,8 @@ model PromiseLink {
 model Promise {
   id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   promiseLinkId    String    @unique @map("promise_link_id") @db.Uuid
+  /// 약속 이름(037). 선택 값이며 없으면 NULL
+  title            String?   @db.VarChar
   participantLimit Int?      @map("participant_limit")
   dateRangeStart   DateTime? @map("date_range_start") @db.Date
   dateRangeEnd     DateTime? @map("date_range_end") @db.Date

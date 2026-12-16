@@ -87,6 +87,7 @@ export async function startCollecting(
     await tx.promise.update({
       where: { id: promise.id },
       data: {
+        title: input.title,
         participantLimit: input.participantLimit,
         dateRangeStart: new Date(`${input.startDate}T00:00:00Z`),
         dateRangeEnd: new Date(`${input.endDate}T00:00:00Z`),

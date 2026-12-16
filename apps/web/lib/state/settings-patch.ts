@@ -3,6 +3,7 @@ import {
   parseDateRangeField,
   parseDeadlineField,
   parseNumberField,
+  parseTitleField,
   type SettingsViolation,
   type StartSettingsInput,
 } from "./start-settings";
@@ -10,6 +11,7 @@ import {
 // STATE-API-06 재조율·STATE-API-03 모집 중 설정 변경의 부분 설정 요청. 생략한 필드는 기존 값을 유지한다
 // 필드 형식은 STATE-API-02와 같은 파서로 본다. 범위 규칙(422)은 합친 뒤 validateStartSettings가 본다
 export type SettingsPatch = {
+  title?: string | null; // null이면 이름을 지운다(037)
   participantLimit?: number;
   dateRange?: { startDate: string; endDate: string };
   dailyTimeRange?: { startMinute: number; endMinute: number };
@@ -27,13 +29,18 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// 400 INVALID_REQUEST면 null. 보낸 필드는 형식이 맞아야 한다 — null·빈 객체·시작/종료 중 하나만 보낸 경우도 400
+// 400 INVALID_REQUEST면 null. 보낸 필드는 형식이 맞아야 한다 — (title을 뺀 필드의) null·빈 객체·시작/종료 중 하나만 보낸 경우도 400
 // 알 수 없는 필드는 무시한다(STATE-API-02와 같음)
 export function parseSettingsPatch(body: unknown): SettingsPatch | null {
   if (!isObject(body)) return null;
   const patch: SettingsPatch = {};
   const has = (key: string) => Object.hasOwn(body, key);
 
+  if (has("title")) {
+    const value = parseTitleField(body.title);
+    if (value === undefined) return null;
+    patch.title = value;
+  }
   if (has("participantLimit")) {
     const value = parseNumberField(body.participantLimit);
     if (value === null) return null;
@@ -108,6 +115,7 @@ export function applySettingsPatch(
   patch: ReopenInput,
 ): StartSettingsInput {
   return {
+    title: patch.title === undefined ? current.title : patch.title,
     participantLimit: patch.participantLimit ?? current.participantLimit,
     startDate: patch.dateRange?.startDate ?? current.startDate,
     endDate: patch.dateRange?.endDate ?? current.endDate,

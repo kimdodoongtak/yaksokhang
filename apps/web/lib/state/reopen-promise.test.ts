@@ -14,6 +14,7 @@ type Session = { id: string; participantId: string; expiresAt: Date };
 type PromiseRow = {
   id: string;
   status: string;
+  title: string | null;
   participant_limit: number;
   date_range_start: string;
   date_range_end: string;
@@ -116,6 +117,7 @@ const tx = {
         data,
       }: {
         data: {
+          title: string | null;
           participantLimit: number;
           dateRangeStart: Date;
           dateRangeEnd: Date;
@@ -129,6 +131,7 @@ const tx = {
         };
       }) => {
         const row = db.promise!;
+        row.title = data.title;
         row.participant_limit = data.participantLimit;
         row.date_range_start = data.dateRangeStart.toISOString().slice(0, 10);
         row.date_range_end = data.dateRangeEnd.toISOString().slice(0, 10);
@@ -170,6 +173,7 @@ function seed(status = "closed") {
   db.promise = {
     id: PROMISE_ID,
     status,
+    title: "3조 회의",
     participant_limit: 5,
     date_range_start: "2026-11-10",
     date_range_end: "2026-11-12",
@@ -347,11 +351,22 @@ describe("reopenPromise (STATE-API-06)", () => {
     });
   });
 
+  it("다시 열면서 이름을 바꿀 수 있다. 슬롯·제출·버전은 그대로다 (037)", async () => {
+    const result = await reopenPromise(AUTH, {
+      votingDeadlineAt: NEW_DEADLINE,
+      title: "3조 최종 회의",
+    });
+    expect(result.kind).toBe("ok");
+    expect(db.promise).toMatchObject({ status: "collecting", title: "3조 최종 회의" });
+    expect(peopleNow()).toEqual(unchangedPeople());
+  });
+
   it("마감만 보내면 설정은 그대로 두고 상태·마감만 바뀐다", async () => {
     await reopenPromise(AUTH, { votingDeadlineAt: NEW_DEADLINE });
     expect(peopleNow()).toEqual(unchangedPeople());
     expect(db.promise).toMatchObject({
       status: "collecting",
+      title: "3조 회의",
       participant_limit: 5,
       date_range_start: "2026-11-10",
       date_range_end: "2026-11-12",

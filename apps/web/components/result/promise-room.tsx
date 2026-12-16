@@ -350,6 +350,12 @@ export function PromiseRoom({
   const room = (statusLabel: string, main: ReactNode) => (
     <>
       {journey}
+      {/* 약속 이름(037). 이름이 없으면 아무것도 그리지 않는다. 화면 제목(h1)은 본문에 따로 있어 p로 둔다 */}
+      {settings?.title && (
+        <p className="mx-auto mb-4 max-w-page text-xl leading-snug font-extrabold break-words">
+          {settings.title}
+        </p>
+      )}
       <PersonViewContext.Provider value={personView}>
         <RoomSidebarLayout
           subtitle={`${me.nickname} · ${me.role === "host" ? "방장" : "참여자"}`}

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent, type ReactNode } from "react";
 import { useHeaderIdentity, type Identity } from "@/components/common/identity";
 import { JourneyProgress } from "@/components/common/journey";
-import { Badge, Button, FieldError, Notice } from "@/components/common/ui";
+import { Badge, Button, FIELD, FieldError, Notice } from "@/components/common/ui";
 import { callApi, type StartedSettings } from "@/components/create-promise/api";
 import { Calendar } from "@/components/create-promise/calendar";
 import { DeadlinePicker } from "@/components/create-promise/deadline-picker";
@@ -26,6 +26,7 @@ import {
   startTimeOptions,
   stepDuration,
 } from "@/lib/create-promise/time-options";
+import { PROMISE_TITLE_MAX, normalizeTitle, titleProblem } from "@/lib/state/promise-title";
 import {
   PARTICIPANT_LIMIT_MAX,
   PARTICIPANT_LIMIT_MIN,
@@ -35,7 +36,7 @@ import {
 import { DRAFT_DISCARDED_NOTICE, RELINK_NOTICE } from "@/lib/leave/confirm";
 import { seoulDateOf } from "@/lib/time/seoul";
 
-// 설정 화면 (STATE-API-02, Figma 35:76·35:278, 약속 이름 제외 — DECISION_CONFLICTS R-15)
+// 설정 화면 (STATE-API-02, Figma 35:76·35:278). 약속 이름은 선택 입력이다(037, DECISION_CONFLICTS R-43)
 // 카운트다운이 0이 되어도 화면에서 막지 않는다. 만료 판정은 서버가 한다
 
 type Field = SetupField;
@@ -55,6 +56,8 @@ export function SetupForm(props: {
   const [now, setNow] = useState(() => Date.now());
   const [today] = useState(() => seoulDateOf(new Date()));
 
+  const [title, setTitle] = useState("");
+  const titleRef = useRef<HTMLInputElement>(null);
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [dateNotice, setDateNotice] = useState<string | null>(null);
   const [startMinute, setStartMinute] = useState(DEFAULT_START_MINUTE);
@@ -130,10 +133,14 @@ export function SetupForm(props: {
     event.preventDefault();
     setFormError(null);
     const found: Partial<Record<Field, string>> = {};
+    const titleMessage = titleProblem(normalizeTitle(title));
+    if (titleMessage) found.title = titleMessage;
     if (!range.start || !range.end) found.dateRange = "시작일과 종료일을 모두 골라 주세요.";
     const deadlinePayload = deadline ? toDeadlinePayload(deadline) : null;
     if (!deadlinePayload) found.votingDeadlineAt = "응답 마감 시각을 입력해 주세요.";
     setErrors(found);
+    // 이름 칸은 맨 위, 제출 버튼은 맨 아래라 휴대폰에서 오류가 안 보인다. 이름 칸으로 옮긴다
+    if (found.title) titleRef.current?.focus();
     if (Object.keys(found).length > 0 || !range.start || !range.end || !deadlinePayload) return;
 
     // 정원 칸에서 Enter로 바로 제출한 경우에도 입력값을 반영한다
@@ -146,6 +153,7 @@ export function SetupForm(props: {
       {
         method: "POST",
         body: {
+          title: normalizeTitle(title),
           participantLimit,
           dateRange: { startDate: range.start, endDate: range.end },
           dailyTimeRange: {
@@ -200,6 +208,27 @@ export function SetupForm(props: {
         {props.identity ? `${props.identity.nickname}님, ` : ""}약속을 설정해 주세요.
       </p>
       <div className="mt-6 divide-y divide-line rounded-card border border-line bg-paper px-5 sm:px-6">
+        <Group title="약속 이름 (선택)">
+          <input
+            ref={titleRef}
+            aria-label="약속 이름"
+            className={FIELD}
+            value={title}
+            placeholder="예: 캡스톤 3조 회의"
+            autoComplete="off"
+            aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? "title-error" : "title-hint"}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              clearError("title");
+            }}
+          />
+          <FieldError id="title-error" message={errors.title} />
+          <p id="title-hint" className="mt-2 text-xs leading-5 text-sub">
+            {PROMISE_TITLE_MAX}자까지 · 이모지는 쓸 수 없어요
+          </p>
+        </Group>
+
         <Group title="약속 날짜" desc="시작일 → 종료일 순서로 탭">
           <p
             className={`mb-3 ${range.start ? "text-lg font-extrabold text-ink tabular-nums" : "text-sm text-sub"}`}

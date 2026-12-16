@@ -43,6 +43,7 @@ erDiagram
     promises {
         uuid id PK "약속 내부 ID"
         uuid promise_link_id FK,UK "약속 생성 링크"
+        varchar title "약속 이름(선택)"
         integer participant_limit "방장 포함 참여 정원"
         date date_range_start "선택 범위 시작일"
         date date_range_end "선택 범위 종료일"
@@ -106,6 +107,7 @@ erDiagram
 | -------------------- | ------------ | --------------------------------------------------------------------------------------------- |
 | `id`                 | 불가         | 약속 내부 UUID.                                                                               |
 | `promise_link_id`    | 불가         | 소속 초대 링크 ID. UNIQUE로 한 링크당 약속 최대 하나를 보장한다.                              |
+| `title`              | 허용         | 방장이 정한 약속 이름(037, R-43). 선택 값이며 없으면 NULL. 1~20자는 서버가 검사한다.          |
 | `participant_limit`  | 설정 중 허용 | 방장 포함 활성 참여 정원. 2명 이상 30명 이하이며 탈퇴·제외된 참여자는 정원 집계에서 제외한다. |
 | `date_range_start`   | 설정 중 허용 | 선택할 수 있는 첫 날짜. 해당 날짜 포함.                                                       |
 | `date_range_end`     | 설정 중 허용 | 선택할 수 있는 마지막 날짜. 해당 날짜 포함. 응답 마감일과는 다르다.                           |

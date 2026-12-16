@@ -10,6 +10,7 @@ function row(overrides: Partial<PromiseViewRow> = {}): PromiseViewRow {
     id: ID,
     status: "collecting",
     createdAt: at("2026-11-09T09:00:00.123+09:00"),
+    title: "3조 회의",
     participantLimit: 8,
     dateRangeStart: "2026-11-20",
     dateRangeEnd: "2026-11-30",
@@ -51,6 +52,7 @@ describe("buildPromiseView (STATE-API-01 응답 조립)", () => {
       draftExpiresAt: null,
       draftExpired: false,
       settings: {
+        title: "3조 회의",
         participantLimit: 8,
         dateRange: { startDate: "2026-11-20", endDate: "2026-11-30" },
         dailyTimeRange: { startTime: "09:00", endTime: "18:00" },
@@ -87,6 +89,7 @@ describe("buildPromiseView (STATE-API-01 응답 조립)", () => {
     const draft = row({
       status: "draft",
       createdAt: at("2026-11-10T11:50:00.700+09:00"),
+      title: null,
       participantLimit: null,
       dateRangeStart: null,
       dateRangeEnd: null,
@@ -104,6 +107,7 @@ describe("buildPromiseView (STATE-API-01 응답 조립)", () => {
         draftExpiresAt: "2026-11-10T12:00:00+09:00",
         draftExpired: false,
         settings: {
+          title: null,
           participantLimit: null,
           dateRange: { startDate: null, endDate: null },
           dailyTimeRange: { startTime: null, endTime: null },

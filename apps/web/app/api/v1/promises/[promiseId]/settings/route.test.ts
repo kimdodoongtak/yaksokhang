@@ -36,6 +36,7 @@ const IMPACT = {
   candidateRecalculationRequired: true,
 };
 const SETTINGS = {
+  title: "3조 회의",
   participantLimit: 8,
   startDate: "2026-11-10",
   endDate: "2026-11-11",
@@ -86,6 +87,7 @@ describe("PATCH /api/v1/promises/[promiseId]/settings (STATE-API-03)", () => {
       promiseId: PROMISE_ID,
       promiseStatus: "collecting",
       settings: {
+        title: "3조 회의",
         participantLimit: 8,
         dateRange: { startDate: "2026-11-10", endDate: "2026-11-11" },
         dailyTimeRange: { startTime: "09:00", endTime: "24:00" },
@@ -112,6 +114,31 @@ describe("PATCH /api/v1/promises/[promiseId]/settings (STATE-API-03)", () => {
     });
   });
 
+  it("이름만 보내면 정리한 이름만 넘긴다 (037)", async () => {
+    updateSettings.mockResolvedValueOnce({
+      kind: "ok",
+      settings: SETTINGS,
+      changeImpact: IMPACT,
+      session: { expiresAt: AUTH.session.expiresAt, now: NOW },
+    });
+    await call({ title: " 3조 회의 " });
+    expect(updateSettings).toHaveBeenCalledWith(AUTH, { title: "3조 회의" });
+  });
+
+  it("이름 규칙 위반 → 422 VALIDATION_FAILED(title) (037)", async () => {
+    updateSettings.mockResolvedValueOnce({
+      kind: "validation_failed",
+      violation: { field: "title", message: "약속 이름에는 이모지를 쓸 수 없습니다." },
+      session: { expiresAt: AUTH.session.expiresAt, now: NOW },
+    });
+    const res = await call({ title: "송년회 🎉" });
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({
+      code: "VALIDATION_FAILED",
+      details: { field: "title" },
+    });
+  });
+
   it.each([
     ["Origin 없음", { "content-type": "application/json" }],
     ["다른 Origin", { origin: "https://evil.example" }],
@@ -127,7 +154,8 @@ describe("PATCH /api/v1/promises/[promiseId]/settings (STATE-API-03)", () => {
     ["promiseId 형식", BODY, "not-a-uuid"],
     ["JSON 아님", "{not json", PROMISE_ID],
     ["빈 요청", {}, PROMISE_ID],
-    ["모르는 필드만", { title: "x" }, PROMISE_ID],
+    ["모르는 필드만", { unknown: "x" }, PROMISE_ID],
+    ["문자열이 아닌 이름", { title: 1 }, PROMISE_ID],
     ["배열 본문", [], PROMISE_ID],
     ["null 필드", { participantLimit: null }, PROMISE_ID],
     ["문자열 정원", { participantLimit: "8" }, PROMISE_ID],

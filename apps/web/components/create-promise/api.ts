@@ -78,6 +78,7 @@ export type MyParticipation = {
 };
 
 export type StartedSettings = {
+  title: string | null;
   participantLimit: number;
   dateRange: { startDate: string; endDate: string };
   dailyTimeRange: { startTime: string; endTime: string };

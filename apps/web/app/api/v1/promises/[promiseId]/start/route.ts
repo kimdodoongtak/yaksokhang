@@ -74,6 +74,7 @@ async function handle(
             promiseId: auth.promise.id,
             promiseStatus: "collecting",
             settings: {
+              title: s.title,
               participantLimit: s.participantLimit,
               dateRange: { startDate: s.startDate, endDate: s.endDate },
               dailyTimeRange: {

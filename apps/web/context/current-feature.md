@@ -329,3 +329,12 @@
 - 변경: 로그인 PIN 시도 제한(같은 참여자 + 같은 IP 1시간 5번 연속 실패·참여자 전체 1시간 21번째 → 15분, 참여자 전체 24시간 50번 → 24시간, 429 `TOO_MANY_ATTEMPTS`·`Retry-After`, 잠긴 동안 PIN 비교·집계 없음, 없는 닉네임도 같은 잠금, 성공 시 그 IP 기록만 초기화)과 인증 없는 쓰기 API 4개의 IP 레이트 리밋(링크 발급 1분 10회, 방장 등록·참여자 등록·로그인 1분 30회, 429 `RATE_LIMITED`). 마이그레이션 `20261117050841_login_rate_limit`(보조 테이블 `login_failures`·`rate_limit_hits`와 인덱스만, 추가형). 순수 함수 `lib/limit/`(`resolveLoginLock`·`LOGIN_LOCK_RULES`, `resolveRateLimit`·`RATE_LIMITS`, `clientIpKey`·`normalizeIp`, 화면 문구), `checkPin` advisory lock 트랜잭션, `rate-limit-store.ts`, 화면 안내 2종(에러 코드 분기). 통합 테스트 시험용 IP·`rate-limit.spec.ts`·`login-limit.spec.ts`, 미리보기 smoke 429 대기. 문서: member.md·API_CONVENTIONS·GUARD_MATRIX·DATABASE.md 「보안 보조 테이블」, DECISION_CONFLICTS R-41 신설(잠정), MOBILE_CHECKLIST 12절
 - 검증: TDD RED 3 failed → GREEN 26/26 → REFACTOR 68/68, 하루 상한 RED 1 failed → GREEN → 74/74. Vitest 1777건 ×3 TZ, lint·typecheck·prettier·build 통과. 개발 DB 실제 호출 58/58 3회 연속, 스냅샷 동일. 예전 배포 코드(084f2de)가 새 스키마에서 API·전체 흐름 19 passed. 로컬 통합 54 passed·실패 0(2차), 스냅샷 동일. 미리보기 DB 마이그레이션 적용(사용자) 뒤 배포 ee1fba8(`sin1`) `@smoke` 9/9 2회(429 대기 0회), 미리보기 DB에서 IP 키가 Vercel이 덮어쓴 실제 접속 IP로 모임 확인. 안드로이드 Chrome 실기기 MOBILE_CHECKLIST 12-1~12-7 정상(2026-11-24)
 - 남은 제한: R-41 전체(기준값·하루 상한으로 남이 24시간 막을 수 있는 대가 등) 팀 확정 필요, 아이폰 Safari 미확인(공개 배포 전 팀원), 미리보기 webkit 전체 흐름이 034 때보다 느림(원인 미확인, 429 대기 없음), `login_failures`의 IP 키는 테스트 정리로 직접 확인 못 함
+
+### 2026-12-17 — 약속 이름 (037) · 검토 중
+
+- 스펙: `context/features/037-promise-title.md`
+- 브랜치: `sj/feat-promise-title` (`main` fef4da7 = PR #6 병합에서 생성)
+- 변경: `promises.title`(NULL 허용), 순수 함수 `lib/state/promise-title.ts`, STATE-API-01·02·03·06의 이름 입력·응답, 방장 설정·설정 변경·다시 열기 화면 입력란, 약속 화면 위쪽 이름 표시. 문서: state.md·DATABASE.md, DECISION_CONFLICTS R-43 신설
+- 마이그레이션: `20261216154111_promise_title`(컬럼 추가만). 새 코드가 이 컬럼을 읽으므로 배포 전에 먼저 적용한다
+- 검증: Vitest 1891건, lint·typecheck·build 통과. 일회용 로컬 PostgreSQL에서 마이그레이션과 브라우저(375px·1280px) 확인
+- 남은 일: 본인 개발 DB(Neon) 적용 확인, 미리보기·운영 DB 적용(병합 전), 등록 전 화면의 이름 공개 여부 팀 확인(R-43)

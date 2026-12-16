@@ -14,6 +14,7 @@ type Session = { id: string; participantId: string; expiresAt: Date };
 type PromiseRow = {
   id: string;
   status: string;
+  title: string | null;
   participant_limit: number;
   date_range_start: string;
   date_range_end: string;
@@ -115,6 +116,7 @@ const tx = {
         data,
       }: {
         data: {
+          title: string | null;
           participantLimit: number;
           dateRangeStart: Date;
           dateRangeEnd: Date;
@@ -127,6 +129,7 @@ const tx = {
         };
       }) => {
         const row = db.promise!;
+        row.title = data.title;
         row.participant_limit = data.participantLimit;
         row.date_range_start = data.dateRangeStart.toISOString().slice(0, 10);
         row.date_range_end = data.dateRangeEnd.toISOString().slice(0, 10);
@@ -169,6 +172,7 @@ function seed(status = "collecting") {
   db.promise = {
     id: PROMISE_ID,
     status,
+    title: "3조 회의",
     participant_limit: 5,
     date_range_start: "2026-11-10",
     date_range_end: "2026-11-12",
@@ -250,6 +254,7 @@ const unchangedSessions = () => ({
 });
 const unchangedPromise = () => ({
   status: "collecting",
+  title: "3조 회의",
   participant_limit: 5,
   date_range_start: "2026-11-10",
   date_range_end: "2026-11-12",
@@ -264,6 +269,42 @@ describe("updateSettings (STATE-API-03)", () => {
     vi.clearAllMocks();
     seed();
     transaction.mockImplementation(async (fn: (t: typeof tx) => unknown) => fn(tx));
+  });
+
+  it.each([
+    ["바꾸면 저장", "3조 최종 회의"],
+    ["null이면 지움", null],
+  ])("이름만 %s하고 다른 설정·슬롯·제출·세션은 그대로다 (037)", async (_n, title) => {
+    const result = await updateSettings(AUTH, { title });
+
+    expect(result).toMatchObject({
+      kind: "ok",
+      settings: { title },
+      changeImpact: {
+        rangeChanged: false,
+        submissionsReset: false,
+        versionChangedParticipantCount: 0,
+        candidateRecalculationRequired: false,
+      },
+    });
+    expect(db.promise).toMatchObject({ ...unchangedPromise(), title });
+    expect(peopleNow()).toEqual(unchangedPeople());
+    expect(sessionsNow()).toEqual(unchangedSessions());
+  });
+
+  it("이름 규칙을 어기면 422 title이고 아무것도 바뀌지 않는다 (037)", async () => {
+    const result = await updateSettings(AUTH, { title: "송년회 🎉" });
+
+    expect(result).toMatchObject({ kind: "validation_failed", violation: { field: "title" } });
+    expect(db.promise).toMatchObject(unchangedPromise());
+  });
+
+  it("마감된 약속의 이름은 바꿀 수 없다 (037)", async () => {
+    seed("closed");
+    const result = await updateSettings(AUTH, { title: "3조 최종 회의" });
+
+    expect(result).toMatchObject({ kind: "invalid_state", promiseStatus: "closed" });
+    expect(db.promise?.title).toBe("3조 회의");
   });
 
   it("정원을 줄이면 422 CAPACITY_DECREASE_NOT_ALLOWED이고 아무것도 바뀌지 않는다", async () => {

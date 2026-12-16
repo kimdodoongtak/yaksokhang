@@ -6,7 +6,12 @@ export type NicknameResult =
   { ok: true; nickname: string } | { ok: false; reason: "length" | "emoji" };
 
 const segmenter = new Intl.Segmenter("ko", { granularity: "grapheme" });
-const EMOJI = /\p{Extended_Pictographic}/u;
+export const EMOJI = /\p{Extended_Pictographic}/u;
+
+// 사용자가 보는 글자 수. 약속 이름(lib/state/promise-title.ts)도 같은 기준으로 센다
+export function graphemeLength(text: string): number {
+  return Array.from(segmenter.segment(text)).length;
+}
 
 // trim → NFC. 조합형으로 들어온 같은 닉네임이 다른 값으로 저장되지 않게 한다 (DECISION_CONFLICTS R-10).
 // NFKC는 쓰지 않는다: 호환 문자까지 바꿔 원문 보존·대소문자 구분 규칙과 충돌한다.
@@ -20,7 +25,7 @@ export function validateNickname(input: string): NicknameResult {
   const nickname = normalizeNickname(input);
   if (EMOJI.test(nickname)) return { ok: false, reason: "emoji" };
 
-  const length = Array.from(segmenter.segment(nickname)).length;
+  const length = graphemeLength(nickname);
   if (length < NICKNAME_MIN || length > NICKNAME_MAX) return { ok: false, reason: "length" };
 
   return { ok: true, nickname };

@@ -24,6 +24,7 @@ const AUTH = {
   now: NOW,
 };
 const BODY = {
+  title: " 3조 회의 ",
   participantLimit: 8,
   dateRange: { startDate: "2026-11-10", endDate: "2026-11-20" },
   dailyTimeRange: { startTime: "09:00", endTime: "24:00" },
@@ -70,6 +71,7 @@ describe("POST /api/v1/promises/[promiseId]/start (STATE-API-02)", () => {
       promiseId: PROMISE_ID,
       promiseStatus: "collecting",
       settings: {
+        title: "3조 회의",
         participantLimit: 8,
         dateRange: { startDate: "2026-11-10", endDate: "2026-11-20" },
         dailyTimeRange: { startTime: "09:00", endTime: "24:00" },
@@ -83,6 +85,22 @@ describe("POST /api/v1/promises/[promiseId]/start (STATE-API-02)", () => {
     );
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(startCollecting).toHaveBeenCalledWith(AUTH, input);
+  });
+
+  it("이름을 보내지 않으면 이름 없이(null) 시작한다 (037)", async () => {
+    const withoutTitle = { ...BODY, title: undefined };
+    const input = parseStartSettings(withoutTitle)!;
+    startCollecting.mockResolvedValueOnce({
+      kind: "ok",
+      settings: input,
+      session: { expiresAt: AUTH.session.expiresAt, now: NOW },
+    });
+
+    const res = await call(withoutTitle);
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).settings.title).toBeNull();
+    expect(startCollecting).toHaveBeenCalledWith(AUTH, expect.objectContaining({ title: null }));
   });
 
   it.each([
@@ -115,6 +133,7 @@ describe("POST /api/v1/promises/[promiseId]/start (STATE-API-02)", () => {
   it.each([
     ["JSON 파싱 실패", "{participantLimit:"],
     ["오프셋 없는 마감", { ...BODY, votingDeadlineAt: "2026-11-09T18:00:00" }],
+    ["문자열이 아닌 이름", { ...BODY, title: 1 }],
     ["필드 누락", { ...BODY, durationMinutes: undefined }],
   ])("%s → 400, 인증 성공했으므로 쿠키 갱신(인증 시점 기준)", async (_name, body) => {
     const res = await call(body);

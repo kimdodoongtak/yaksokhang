@@ -77,6 +77,7 @@ async function handle(
             promiseId: auth.promise.id,
             promiseStatus: "collecting",
             settings: buildSettingsView({
+              title: s.title,
               participantLimit: s.participantLimit,
               dateRangeStart: s.startDate,
               dateRangeEnd: s.endDate,

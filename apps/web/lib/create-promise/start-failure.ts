@@ -3,9 +3,15 @@
 // 그 밖(INVALID_ORIGIN·INVALID_REQUEST·422·5xx·네트워크·알 수 없는 코드)은 저장소를 유지하고 다시 시도하게 한다
 
 export type SetupField =
-  "participantLimit" | "dateRange" | "dailyTimeRange" | "durationMinutes" | "votingDeadlineAt";
+  | "title"
+  | "participantLimit"
+  | "dateRange"
+  | "dailyTimeRange"
+  | "durationMinutes"
+  | "votingDeadlineAt";
 
 export const SETUP_FIELDS: readonly SetupField[] = [
+  "title",
   "participantLimit",
   "dateRange",
   "dailyTimeRange",

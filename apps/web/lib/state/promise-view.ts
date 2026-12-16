@@ -13,6 +13,7 @@ export type PromiseViewRow = {
   id: string;
   status: PromiseViewStatus; // DB status. cancelled는 호출 전에 걸러진다
   createdAt: Date;
+  title: string | null; // 약속 이름(037)
   participantLimit: number | null;
   dateRangeStart: string | null; // YYYY-MM-DD
   dateRangeEnd: string | null;
@@ -30,6 +31,7 @@ export type PromiseViewBody = {
   draftExpiresAt: string | null;
   draftExpired: boolean;
   settings: {
+    title: string | null;
     participantLimit: number | null;
     dateRange: { startDate: string | null; endDate: string | null };
     dailyTimeRange: { startTime: string | null; endTime: string | null };
@@ -82,6 +84,7 @@ export function buildPromiseView(input: {
 export function buildSettingsView(
   promise: Pick<
     PromiseViewRow,
+    | "title"
     | "participantLimit"
     | "dateRangeStart"
     | "dateRangeEnd"
@@ -92,6 +95,7 @@ export function buildSettingsView(
   >,
 ): PromiseViewBody["settings"] {
   return {
+    title: promise.title,
     participantLimit: promise.participantLimit,
     dateRange: { startDate: promise.dateRangeStart, endDate: promise.dateRangeEnd },
     dailyTimeRange: {

@@ -35,9 +35,22 @@ function check(
 
 const field = (overrides: Partial<StartSettingsInput>, ctx = {}) => check(overrides, ctx)?.field;
 
+describe("validateStartSettings 약속 이름 (037)", () => {
+  it.each([
+    ["이름 없음", null, undefined],
+    ["20자", "가".repeat(20), undefined],
+    ["21자", "가".repeat(21), "title"],
+    ["이모지", "송년회 🎉", "title"],
+    ["줄바꿈", "송년회\n2차", "title"],
+  ])("%s", (_n, title, expected) => {
+    expect(field({ title })).toBe(expected);
+  });
+});
+
 describe("parseStartSettings (400 형식)", () => {
   it("정상 본문을 분 값과 Date로 바꾼다", () => {
     expect(parse()).toEqual({
+      title: null,
       participantLimit: 8,
       startDate: "2026-11-10",
       endDate: "2026-11-20",
@@ -46,6 +59,19 @@ describe("parseStartSettings (400 형식)", () => {
       durationMinutes: 60,
       votingDeadlineAt: new Date("2026-11-09T09:00:00Z"),
     });
+  });
+
+  it.each([
+    ["앞뒤 공백 제거", "  3조 회의 ", "3조 회의"],
+    ["빈 문자열", "", null],
+    ["공백만", "   ", null],
+    ["null", null, null],
+  ])("약속 이름 %s", (_n, title, expected) => {
+    expect(parse({ title })?.title).toBe(expected);
+  });
+
+  it.each([[123], [{}], [["회의"]], [true]])("약속 이름이 문자열이 아니면(%j) 400", (title) => {
+    expect(parse({ title })).toBeNull();
   });
 
   it("24:00은 1440으로 바꾼다", () => {

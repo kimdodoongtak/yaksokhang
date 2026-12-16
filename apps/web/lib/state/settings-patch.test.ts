@@ -77,6 +77,7 @@ describe("parseSettingsPatch / parseReopenSettings", () => {
 
 describe("applySettingsPatch", () => {
   const current = {
+    title: "3조 회의",
     participantLimit: 5,
     startDate: "2026-11-01",
     endDate: "2026-11-12",
@@ -99,16 +100,24 @@ describe("applySettingsPatch", () => {
     });
   });
 
+  it("이름에 null을 보내면 지우고, 보내지 않으면 유지한다 (037)", () => {
+    const votingDeadlineAt = new Date(DEADLINE);
+    expect(applySettingsPatch(current, { votingDeadlineAt, title: null }).title).toBeNull();
+    expect(applySettingsPatch(current, { votingDeadlineAt }).title).toBe("3조 회의");
+  });
+
   it("전부 보내면 전부 바뀐다", () => {
     expect(
       applySettingsPatch(current, {
         votingDeadlineAt: new Date(DEADLINE),
+        title: "3조 최종 회의",
         participantLimit: 8,
         dateRange: { startDate: "2026-11-10", endDate: "2026-11-11" },
         dailyTimeRange: { startMinute: 0, endMinute: 1440 },
         durationMinutes: 30,
       }),
     ).toEqual({
+      title: "3조 최종 회의",
       participantLimit: 8,
       startDate: "2026-11-10",
       endDate: "2026-11-11",
@@ -121,6 +130,12 @@ describe("applySettingsPatch", () => {
 });
 
 describe("parseSettingsUpdate (STATE-API-03)", () => {
+  it("이름만 보내도 받는다. 빈 문자열·null은 이름 지우기(null)다 (037)", () => {
+    expect(parseSettingsUpdate({ title: " 3조 회의 " })).toEqual({ title: "3조 회의" });
+    expect(parseSettingsUpdate({ title: "" })).toEqual({ title: null });
+    expect(parseSettingsUpdate({ title: null })).toEqual({ title: null });
+  });
+
   it("한 필드만 있어도 받는다. 마감은 필수가 아니다", () => {
     expect(parseSettingsUpdate({ durationMinutes: 90 })).toEqual({ durationMinutes: 90 });
     expect(parseSettingsUpdate({ participantLimit: 8, extra: true })).toEqual({
@@ -130,9 +145,10 @@ describe("parseSettingsUpdate (STATE-API-03)", () => {
 
   it.each([
     ["빈 객체", {}],
-    ["모르는 필드만", { title: "x" }],
+    ["모르는 필드만", { unknown: "x" }],
     ["null", null],
     ["배열", []],
+    ["문자열이 아닌 이름", { title: 1 }],
     ["null 필드", { votingDeadlineAt: null }],
     ["부분 dailyTimeRange", { dailyTimeRange: { startTime: "09:00" } }],
   ])("%s → null(400)", (_n, body) => {

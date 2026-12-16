@@ -73,6 +73,7 @@ STATE-API-01~10을 작성했다. 01 조회, 02 모집 시작, 03 모집 중 설�
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | promiseStatus               | GET 응답은 현재 시각을 반영한 effectiveStatus, 쓰기 응답은 트랜잭션 완료 후 promises.status |
 | participantLimit            | promises.participant_limit — 방장 포함 2~30명                                               |
+| settings.title              | promises.title — 약속 이름, 없으면 NULL (037, R-43)                                         |
 | settings.dateRange          | promises.date_range_start, date_range_end                                                   |
 | settings.dailyTimeRange     | promises.daily_start_minute, daily_end_minute을 HH:mm으로 변환. 종료에는 24:00 허용         |
 | settings.durationMinutes    | promises.duration_minutes                                                                   |
@@ -226,6 +227,7 @@ draft는 `promises.created_at+10분`에 만료된다. GET 요청은 만료 여�
 | promiseId                                     | string(UUID)                | 약속 ID                                                      |
 | promiseStatus                                 | enum                        | draft / collecting / closed / confirmed                      |
 | settings                                      | object                      | draft 미설정 값은 각 필드 NULL                               |
+| settings.title                                | string 또는 null            | 약속 이름(037, R-43). 없으면 null                            |
 | settings.participantLimit                     | integer 또는 null           | 방장 포함 2~30명 정원                                        |
 | settings.dateRange.startDate / endDate        | string(date) 또는 null      | 선택 시작·종료 날짜, 양끝 포함                               |
 | settings.dailyTimeRange.startTime / endTime   | string(time) 또는 null      | 분 단위 DB 값을 HH:mm으로 변환. 종료에는 24:00 허용          |
@@ -247,6 +249,7 @@ draft는 `promises.created_at+10분`에 만료된다. GET 요청은 만료 여�
   "draftExpiresAt": null,
   "draftExpired": false,
   "settings": {
+    "title": "3조 회의",
     "participantLimit": 8,
     "dateRange": {
       "startDate": "2026-10-20",
@@ -272,6 +275,7 @@ draft는 `promises.created_at+10분`에 만료된다. GET 요청은 만료 여�
   "draftExpiresAt": null,
   "draftExpired": false,
   "settings": {
+    "title": "3조 회의",
     "participantLimit": 8,
     "dateRange": {
       "startDate": "2026-10-20",
@@ -390,6 +394,7 @@ if (!response.ok) {
 
 | 이름                                                 | 명세                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                                              | string 또는 null, 선택. 약속 이름(037, R-43). 앞뒤 공백을 지운 1~20자, 이모지·줄바꿈 불가. 생략·null·빈 문자열은 이름 없음. 위반은 422(`details.field: "title"`)                                                                                                                                                     |
 | `participantLimit`                                   | integer, 필수. 방장 포함 2~30명이며 현재 active 인원 이상                                                                                                                                                                                                                                                            |
 | `dateRange.startDate`, `dateRange.endDate`           | YYYY-MM-DD, 필수. 양끝 포함. 달력에 실제로 있는 날짜. `startDate`는 판정 시각 기준 한국 시간 오늘 이후(오늘 허용, **2026-11-04 구현에서 추가 — DECISION_CONFLICTS R-12**). `startDate ≤ endDate`. `endDate`는 한국 시간 오늘부터 3개월 이내(달력의 월 단위로 계산, 그 달에 같은 날이 없으면 말일. 예: 11-30 → 02-28) |
 | `dailyTimeRange.startTime`, `dailyTimeRange.endTime` | HH:mm, 필수. 시작은 00:00~23:30, 종료는 00:30~24:00의 30분 경계이며 시작 분 값은 종료 분 값보다 작아야 함                                                                                                                                                                                                            |
@@ -418,6 +423,7 @@ if (!response.ok) {
   "promiseId": "7c1b2f40-808a-4f31-8a27-d849330dd123",
   "promiseStatus": "collecting",
   "settings": {
+    "title": "3조 회의",
     "participantLimit": 8,
     "dateRange": { "startDate": "2026-10-20", "endDate": "2026-10-31" },
     "dailyTimeRange": { "startTime": "09:00", "endTime": "18:00" },
@@ -504,6 +510,7 @@ if (!response.ok) {
 
 | 이름               | 명세                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `title`            | 약속 이름(037, R-43). STATE-API-02와 같은 규칙. null·빈 문자열이면 이름을 지운다                        |
 | `participantLimit` | 현재 active 인원 이상이면서 최대 30명. 모집 중에는 증가만 허용                                          |
 | `dateRange`        | 종료일은 한국 시간 오늘부터 3개월 이내(달력의 월 단위로 계산)                                           |
 | `dailyTimeRange`   | 시작은 00:00~23:30, 종료는 00:30~24:00의 30분 경계. 서버는 분 값으로 변환하고 시작 분 \< 종료 분을 검증 |
@@ -530,6 +537,7 @@ if (!response.ok) {
   "promiseId": "7c1b2f40-808a-4f31-8a27-d849330dd123",
   "promiseStatus": "collecting",
   "settings": {
+    "title": "3조 회의",
     "participantLimit": 8,
     "dateRange": { "startDate": "2026-10-20", "endDate": "2026-10-27" },
     "dailyTimeRange": { "startTime": "09:00", "endTime": "18:00" },
@@ -918,6 +926,7 @@ if (!response.ok) {
 
 | 이름                                             | 명세                                                                                                                                                                             |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                                          | 선택. 약속 이름(037, R-43). 생략 시 유지, null·빈 문자열이면 지운다. 규칙은 STATE-API-02와 같다                                                                                  |
 | `votingDeadlineAt`                               | 필수. 현재보다 미래이며 적용 후 마지막 후보 날짜 00:00 이전                                                                                                                      |
 | `participantLimit`                               | 선택. 현재 active 인원 이상이면서 2~30명 범위에서 증가·감소 가능                                                                                                                 |
 | `dateRange`, `dailyTimeRange`, `durationMinutes` | 선택. 생략 시 유지. 날짜 범위의 종료일은 한국 시간 오늘부터 3개월 이내(달력의 월 단위로 계산). 일일 시작은 00:00~23:30, 종료는 00:30~24:00의 30분 경계이며 서버는 분 값으로 변환 |

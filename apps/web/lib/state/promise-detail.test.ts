@@ -31,6 +31,7 @@ function promiseRow(overrides: Record<string, unknown> = {}) {
   return {
     status: "collecting",
     created_at: CREATED,
+    title: "3조 회의",
     participant_limit: 8,
     date_range_start: "2026-11-10",
     date_range_end: "2026-11-11",
@@ -164,6 +165,7 @@ describe("getPromiseDetail (STATE-API-01)", () => {
       const draft = promiseRow({
         status: "draft",
         created_at: at("2026-11-10T09:00:00+09:00"),
+        title: null,
         participant_limit: null,
         date_range_start: null,
         date_range_end: null,
@@ -180,6 +182,7 @@ describe("getPromiseDetail (STATE-API-01)", () => {
           id: PROMISE_ID,
           status: "draft",
           createdAt: at("2026-11-10T09:00:00+09:00"),
+          title: null,
           participantLimit: null,
           dateRangeStart: null,
           dateRangeEnd: null,
@@ -195,6 +198,15 @@ describe("getPromiseDetail (STATE-API-01)", () => {
         ...keep,
       });
       expect(tx.participant.findMany).not.toHaveBeenCalled();
+    });
+
+    it("약속 이름을 읽어 넘긴다 (037)", async () => {
+      prepare(promiseRow());
+      expect(await getPromiseDetail(AUTH)).toMatchObject({ promise: { title: "3조 회의" } });
+      const sql = tx.$queryRaw.mock.calls
+        .map((call) => (call as unknown as [string[]])[0].join("?"))
+        .find((text) => text.includes("FROM promises"));
+      expect(sql).toMatch(/\btitle\b/);
     });
 
     it.each(["collecting", "closed"])("%s: 인원 계산 없음", async (status) => {

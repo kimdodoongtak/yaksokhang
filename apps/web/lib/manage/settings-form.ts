@@ -1,6 +1,7 @@
 import { toDeadlinePayload } from "@/lib/create-promise/deadline";
 import { timeToMinute } from "@/lib/create-promise/format";
 import { hasAddedSelectableSlots } from "@/lib/state/range-change";
+import { normalizeTitle } from "@/lib/state/promise-title";
 import {
   applySettingsPatch,
   parseSettingsPatch,
@@ -24,6 +25,7 @@ import type { SlotRange } from "@/lib/time/slots";
 
 // STATE-API-01 settings. collecting·closed·confirmed는 모든 값이 채워져 있다
 export type PromiseSettings = {
+  title: string | null; // 약속 이름(037). 없으면 null
   participantLimit: number;
   dateRange: { startDate: string; endDate: string };
   dailyTimeRange: { startTime: string; endTime: string };
@@ -33,6 +35,7 @@ export type PromiseSettings = {
 
 // 화면 입력값. deadline은 한국 시간 벽시계 "YYYY-MM-DDTHH:mm"(datetime-local 형식)
 export type SettingsForm = {
+  title: string; // 입력란 글자 그대로. 비우면 이름 없음
   participantLimit: number;
   startDate: string | null;
   endDate: string | null;
@@ -65,6 +68,7 @@ export function seoulLocalNow(now: Date): string {
 // 설정 변경은 현재 마감을, 재조율은 빈 마감(새로 고르기)을 채운다
 export function formFromSettings(settings: PromiseSettings, mode: FormMode): SettingsForm {
   return {
+    title: settings.title ?? "",
     participantLimit: settings.participantLimit,
     startDate: settings.dateRange.startDate,
     endDate: settings.dateRange.endDate,
@@ -77,6 +81,7 @@ export function formFromSettings(settings: PromiseSettings, mode: FormMode): Set
 
 function currentOf(settings: PromiseSettings): CurrentSettings {
   return {
+    title: settings.title,
     participantLimit: settings.participantLimit,
     startDate: settings.dateRange.startDate,
     endDate: settings.dateRange.endDate,
@@ -90,6 +95,8 @@ function currentOf(settings: PromiseSettings): CurrentSettings {
 function changedFields(current: PromiseSettings, form: SettingsForm): Record<string, unknown> {
   const before = currentOf(current);
   const body: Record<string, unknown> = {};
+  const title = normalizeTitle(form.title);
+  if (title !== before.title) body.title = title;
   if (form.participantLimit !== before.participantLimit) {
     body.participantLimit = form.participantLimit;
   }

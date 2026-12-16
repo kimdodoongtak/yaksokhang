@@ -40,6 +40,7 @@ const AUTH: PromiseSession = {
   now: new Date(NOW.getTime() - 50),
 };
 const INPUT = parseStartSettings({
+  title: "3조 회의",
   participantLimit: 8,
   dateRange: { startDate: "2026-11-10", endDate: "2026-11-20" },
   dailyTimeRange: { startTime: "23:00", endTime: "24:00" },
@@ -184,6 +185,7 @@ describe("startCollecting (STATE-API-02)", () => {
     expect(tx.promise.update).toHaveBeenCalledWith({
       where: { id: PROMISE_ID },
       data: {
+        title: "3조 회의",
         participantLimit: 8,
         dateRangeStart: new Date("2026-11-10T00:00:00Z"),
         dateRangeEnd: new Date("2026-11-20T00:00:00Z"),

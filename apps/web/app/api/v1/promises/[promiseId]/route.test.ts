@@ -36,6 +36,7 @@ function okResult(overrides: Record<string, unknown> = {}, promise: Record<strin
       id: PROMISE_ID,
       status: "confirmed",
       createdAt: at("2026-11-01T09:00:00+09:00"),
+      title: "3조 회의",
       participantLimit: 8,
       dateRangeStart: "2026-11-20",
       dateRangeEnd: "2026-11-30",
@@ -85,6 +86,7 @@ describe("GET /api/v1/promises/[promiseId] (STATE-API-01)", () => {
       draftExpiresAt: null,
       draftExpired: false,
       settings: {
+        title: "3조 회의",
         participantLimit: 8,
         dateRange: { startDate: "2026-11-20", endDate: "2026-11-30" },
         dailyTimeRange: { startTime: "09:00", endTime: "24:00" },

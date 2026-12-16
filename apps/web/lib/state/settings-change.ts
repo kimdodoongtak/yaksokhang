@@ -15,6 +15,7 @@ export type SessionState = { session: { expiresAt: Date | null; now: Date } };
 
 export type LockedSettingsPromise = {
   status: string;
+  title: string | null;
   participant_limit: number | null;
   date_range_start: string | null;
   date_range_end: string | null;
@@ -34,7 +35,7 @@ export type HostLockResult =
 export async function lockPromiseAsHost(tx: Tx, auth: PromiseSession): Promise<HostLockResult> {
   // 링크 행은 잠그지 않고 created_at만 같이 읽는다(세션 만료 계산 인자. collecting이면 기준으로 쓰이지 않는다)
   const [promise] = await tx.$queryRaw<LockedSettingsPromise[]>`
-    SELECT p.status, p.participant_limit,
+    SELECT p.status, p.title, p.participant_limit,
            p.date_range_start::text AS date_range_start, p.date_range_end::text AS date_range_end,
            p.daily_start_minute, p.daily_end_minute, p.duration_minutes, p.voting_deadline_at,
            l.created_at AS link_created_at
@@ -104,6 +105,7 @@ export function currentSettingsOf(promise: LockedSettingsPromise): CurrentSettin
     throw new Error("설정 값이 없는 약속");
   }
   return {
+    title: promise.title,
     participantLimit: promise.participant_limit,
     startDate: promise.date_range_start,
     endDate: promise.date_range_end,
@@ -173,6 +175,7 @@ export async function applyRangeChange(
 // promises 설정 컬럼 저장 값. 날짜는 DATE 컬럼이라 UTC 자정 Date로 넘긴다
 export function settingsColumns(settings: StartSettingsInput) {
   return {
+    title: settings.title,
     participantLimit: settings.participantLimit,
     dateRangeStart: new Date(`${settings.startDate}T00:00:00Z`),
     dateRangeEnd: new Date(`${settings.endDate}T00:00:00Z`),

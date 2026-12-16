@@ -1,4 +1,5 @@
 import { addCalendarMonths, isCalendarDate, seoulDateOf, seoulMidnight } from "@/lib/time/seoul";
+import { normalizeTitle, titleProblem } from "./promise-title";
 
 // STATE-API-02 설정 검증. 형식 오류(400)는 parse, 규칙 위반(422)은 validate가 맡는다
 // validate는 잠금 후 판정 시각과 active 인원을 받아야 하므로 DB 없이 순수 함수로 둔다
@@ -10,6 +11,7 @@ export const SLOT_MINUTES = 30;
 export const DAY_END_MINUTE = 1440; // 24:00
 
 export type StartSettingsInput = {
+  title: string | null; // 약속 이름(037). 없으면 null
   participantLimit: number;
   startDate: string;
   endDate: string;
@@ -20,7 +22,12 @@ export type StartSettingsInput = {
 };
 
 export type StartSettingsField =
-  "participantLimit" | "dateRange" | "dailyTimeRange" | "durationMinutes" | "votingDeadlineAt";
+  | "title"
+  | "participantLimit"
+  | "dateRange"
+  | "dailyTimeRange"
+  | "durationMinutes"
+  | "votingDeadlineAt";
 
 // code: VALIDATION_FAILED가 아닌 전용 코드를 쓰는 API가 구분하는 값
 // - CAPACITY_BELOW_ACTIVE_COUNT: 정원 < active 인원 (STATE-API-06·03. STATE-API-02는 draft라 active가 방장 1명뿐이어서 나오지 않는다)
@@ -75,6 +82,11 @@ export function parseNumberField(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+// 약속 이름(037). null·빈 문자열·공백만은 이름 없음(null), 문자열이 아니면 형식 오류(undefined)
+export function parseTitleField(value: unknown): string | null | undefined {
+  return value === null || typeof value === "string" ? normalizeTitle(value) : undefined;
+}
+
 export function parseDateRangeField(value: unknown): { startDate: string; endDate: string } | null {
   if (!isObject(value)) return null;
   const startDate = toDate(value.startDate);
@@ -96,15 +108,19 @@ export const parseDeadlineField = toDeadline;
 // 400 INVALID_REQUEST 대상: JSON 구조·타입·필수값, 존재하지 않는 날짜·시각, 오프셋 없는 마감
 export function parseStartSettings(body: unknown): StartSettingsInput | null {
   if (!isObject(body)) return null;
+  // 이름은 선택이다. 보내지 않으면 이름 없음
+  const title = body.title === undefined ? null : parseTitleField(body.title);
   const participantLimit = parseNumberField(body.participantLimit);
   const durationMinutes = parseNumberField(body.durationMinutes);
   const dateRange = parseDateRangeField(body.dateRange);
   const dailyTimeRange = parseDailyTimeRangeField(body.dailyTimeRange);
   const deadline = parseDeadlineField(body.votingDeadlineAt);
+  if (title === undefined) return null;
   if (participantLimit === null || durationMinutes === null) return null;
   if (!dateRange || !dailyTimeRange || !deadline) return null;
 
   return {
+    title,
     participantLimit,
     ...dateRange,
     ...dailyTimeRange,
@@ -121,6 +137,9 @@ export function validateStartSettings(
   input: StartSettingsInput,
   ctx: { now: Date; activeCount: number; checkStartDateFloor?: boolean },
 ): SettingsViolation | null {
+  const titleMessage = titleProblem(input.title);
+  if (titleMessage) return { field: "title", message: titleMessage };
+
   const limit = input.participantLimit;
   if (!Number.isInteger(limit) || limit < PARTICIPANT_LIMIT_MIN || limit > PARTICIPANT_LIMIT_MAX) {
     return {

@@ -53,6 +53,7 @@ const RELINK_CODES = new Set([
 ]);
 
 const SETTINGS_FIELDS: readonly string[] = [
+  "title",
   "participantLimit",
   "dateRange",
   "dailyTimeRange",

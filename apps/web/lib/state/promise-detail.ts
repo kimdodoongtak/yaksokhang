@@ -22,6 +22,7 @@ export type PromiseDetailResult =
 type PromiseRow = {
   status: string;
   created_at: Date;
+  title: string | null;
   participant_limit: number | null;
   date_range_start: string | null;
   date_range_end: string | null;
@@ -44,7 +45,7 @@ export async function getPromiseDetail(auth: PromiseSession): Promise<PromiseDet
     async (tx): Promise<PromiseDetailResult> => {
       const [{ now }] = await tx.$queryRaw<{ now: Date }[]>`SELECT now() AS now`;
       const [promise] = await tx.$queryRaw<PromiseRow[]>`
-        SELECT status, created_at, participant_limit,
+        SELECT status, created_at, title, participant_limit,
                date_range_start::text AS date_range_start, date_range_end::text AS date_range_end,
                daily_start_minute, daily_end_minute, duration_minutes,
                voting_deadline_at, confirmed_start_at, confirmed_end_at
@@ -88,6 +89,7 @@ export async function getPromiseDetail(auth: PromiseSession): Promise<PromiseDet
         id: auth.promise.id,
         status: promise.status as PromiseViewStatus,
         createdAt: promise.created_at,
+        title: promise.title,
         participantLimit: promise.participant_limit,
         dateRangeStart: promise.date_range_start,
         dateRangeEnd: promise.date_range_end,

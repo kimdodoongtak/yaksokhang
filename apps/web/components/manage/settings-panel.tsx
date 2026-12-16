@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useMemo, useState, type ReactNode, type SubmitEvent } from "react";
-import { Button, FieldError, FOCUS_RING, Notice, SOFT_BUTTON } from "@/components/common/ui";
+import { useId, useMemo, useRef, useState, type ReactNode, type SubmitEvent } from "react";
+import { Button, FIELD, FieldError, FOCUS_RING, Notice, SOFT_BUTTON } from "@/components/common/ui";
 import { callApi } from "@/components/create-promise/api";
 import { Calendar } from "@/components/create-promise/calendar";
 import { DeadlinePicker } from "@/components/create-promise/deadline-picker";
@@ -44,6 +44,7 @@ import {
   type PromiseSettings,
   type SettingsForm,
 } from "@/lib/manage/settings-form";
+import { PROMISE_TITLE_MAX } from "@/lib/state/promise-title";
 import {
   PARTICIPANT_LIMIT_MAX,
   PARTICIPANT_LIMIT_MIN,
@@ -83,6 +84,7 @@ export function SettingsPanel({
   const [today] = useState(() => seoulDateOf(new Date()));
   const [nowLocal] = useState(() => seoulLocalNow(new Date()));
   const [form, setForm] = useState<SettingsForm>(() => formFromSettings(current, mode));
+  const titleRef = useRef<HTMLInputElement>(null);
   const [limitText, setLimitText] = useState(String(current.participantLimit));
   const [expanded, setExpanded] = useState(mode === "settings");
   const [dateNotice, setDateNotice] = useState<string | null>(null);
@@ -162,6 +164,7 @@ export function SettingsPanel({
     });
     if (problem) {
       if (problem.field) setErrors({ [problem.field]: problem.message });
+      if (problem.field === "title") titleRef.current?.focus();
       else setFormError(problem.message);
       return;
     }
@@ -275,6 +278,20 @@ export function SettingsPanel({
 
         {expanded && (
           <>
+            <Block title="약속 이름" hint={`${PROMISE_TITLE_MAX}자까지 · 비우면 이름 없이 보여요.`}>
+              <input
+                ref={titleRef}
+                aria-label="약속 이름"
+                className={FIELD}
+                value={form.title}
+                autoComplete="off"
+                aria-invalid={errors.title ? true : undefined}
+                aria-describedby={errors.title ? "manage-title-error" : undefined}
+                onChange={(e) => update({ title: e.target.value }, "title")}
+              />
+              <FieldError id="manage-title-error" message={errors.title} />
+            </Block>
+
             <Block
               title="약속 날짜"
               aside={

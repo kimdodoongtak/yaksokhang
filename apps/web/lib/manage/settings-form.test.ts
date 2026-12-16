@@ -19,6 +19,7 @@ import {
 const NOW = new Date("2026-11-10T12:00:00+09:00");
 
 const CURRENT: PromiseSettings = {
+  title: "3조 회의",
   participantLimit: 4,
   dateRange: { startDate: "2026-11-12", endDate: "2026-11-20" },
   dailyTimeRange: { startTime: "09:00", endTime: "24:00" },
@@ -27,6 +28,7 @@ const CURRENT: PromiseSettings = {
 };
 
 const SAME: SettingsForm = {
+  title: "3조 회의",
   participantLimit: 4,
   startDate: "2026-11-12",
   endDate: "2026-11-20",
@@ -60,6 +62,27 @@ describe("buildSettingsBody", () => {
       participantLimit: 6,
       votingDeadlineAt: "2026-11-12T10:00:00+09:00",
     });
+  });
+
+  it("이름을 바꾸면 정리한 이름만, 비우면 null을 보낸다. 공백 차이는 변경이 아니다 (037)", () => {
+    expect(buildSettingsBody(CURRENT, { ...SAME, title: " 3조 최종 회의 " })).toEqual({
+      title: "3조 최종 회의",
+    });
+    expect(buildSettingsBody(CURRENT, { ...SAME, title: " " })).toEqual({ title: null });
+    expect(buildSettingsBody(CURRENT, { ...SAME, title: " 3조 회의 " })).toEqual({});
+  });
+
+  it("이름 없는 기존 약속은 입력란이 비고, 그대로 두면 변경이 아니다 (037)", () => {
+    const unnamed = { ...CURRENT, title: null };
+    const form = formFromSettings(unnamed, "settings");
+    expect(form.title).toBe("");
+    expect(buildSettingsBody(unnamed, form)).toEqual({});
+  });
+
+  it("이름 규칙 위반은 저장 전에 title 입력란에 안내한다 (037)", () => {
+    const args = { current: CURRENT, changeSettings: true, now: NOW, activeCount: 2 };
+    const form = { ...SAME, title: "가".repeat(21) };
+    expect(validateSettingsForm({ ...args, mode: "settings", form })?.field).toBe("title");
   });
 
   it("아무것도 바꾸지 않으면 빈 본문", () => {
