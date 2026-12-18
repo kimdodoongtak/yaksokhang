@@ -132,6 +132,7 @@ export type Draft = {
 export type Collecting = Draft & { members: Member[] };
 
 export type StartBody = {
+  title: string; // 약속 이름 (R-43)
   participantLimit: number;
   dateRange: { startDate: string; endDate: string };
   dailyTimeRange: { startTime: string; endTime: string };
@@ -142,6 +143,7 @@ export type StartBody = {
 // 기본 설정: 날짜 내일~4일 뒤, 하루 09~18시, 60분, 정원 6, 마감 내일 12:00(한국 시간)
 export function startBody(over: Partial<StartBody> = {}): StartBody {
   return {
+    title: "통합 테스트 약속",
     participantLimit: 6,
     dateRange: { startDate: seoulDate(1), endDate: seoulDate(4) },
     dailyTimeRange: { startTime: "09:00", endTime: "18:00" },

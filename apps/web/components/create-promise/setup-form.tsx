@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent, type ReactNode } from "react";
 import { useHeaderIdentity, type Identity } from "@/components/common/identity";
 import { JourneyProgress } from "@/components/common/journey";
-import { Badge, Button, FieldError, Notice } from "@/components/common/ui";
+import { Badge, Button, FIELD, FieldError, Notice } from "@/components/common/ui";
 import { callApi, type StartedSettings } from "@/components/create-promise/api";
 import { Calendar } from "@/components/create-promise/calendar";
 import { DeadlinePicker } from "@/components/create-promise/deadline-picker";
@@ -32,10 +32,15 @@ import {
   SLOT_MINUTES,
   minuteToTime,
 } from "@/lib/state/start-settings";
+import {
+  PROMISE_TITLE_MAX,
+  normalizePromiseTitle,
+  validatePromiseTitle,
+} from "@/lib/state/promise-title";
 import { DRAFT_DISCARDED_NOTICE, RELINK_NOTICE } from "@/lib/leave/confirm";
 import { seoulDateOf } from "@/lib/time/seoul";
 
-// 설정 화면 (STATE-API-02, Figma 35:76·35:278, 약속 이름 제외 — DECISION_CONFLICTS R-15)
+// 설정 화면 (STATE-API-02, Figma 35:76·35:278). 약속 이름은 R-15에서 뺐다가 R-43에서 다시 넣었다
 // 카운트다운이 0이 되어도 화면에서 막지 않는다. 만료 판정은 서버가 한다
 
 type Field = SetupField;
@@ -55,6 +60,7 @@ export function SetupForm(props: {
   const [now, setNow] = useState(() => Date.now());
   const [today] = useState(() => seoulDateOf(new Date()));
 
+  const [title, setTitle] = useState("");
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [dateNotice, setDateNotice] = useState<string | null>(null);
   const [startMinute, setStartMinute] = useState(DEFAULT_START_MINUTE);
@@ -130,6 +136,9 @@ export function SetupForm(props: {
     event.preventDefault();
     setFormError(null);
     const found: Partial<Record<Field, string>> = {};
+    const cleanTitle = normalizePromiseTitle(title);
+    const titleViolation = validatePromiseTitle(cleanTitle);
+    if (titleViolation) found.title = titleViolation.message;
     if (!range.start || !range.end) found.dateRange = "시작일과 종료일을 모두 골라 주세요.";
     const deadlinePayload = deadline ? toDeadlinePayload(deadline) : null;
     if (!deadlinePayload) found.votingDeadlineAt = "응답 마감 시각을 입력해 주세요.";
@@ -141,11 +150,12 @@ export function SetupForm(props: {
     changeLimit(participantLimit);
 
     setPending(true);
-    const result = await callApi<{ settings: StartedSettings }>(
+    const result = await callApi<{ title: string; settings: Omit<StartedSettings, "title"> }>(
       `/api/v1/promises/${promiseId}/start`,
       {
         method: "POST",
         body: {
+          title: cleanTitle,
           participantLimit,
           dateRange: { startDate: range.start, endDate: range.end },
           dailyTimeRange: {
@@ -158,7 +168,7 @@ export function SetupForm(props: {
       },
     );
     if (result.ok) {
-      props.onDone(result.data.settings);
+      props.onDone({ ...result.data.settings, title: result.data.title });
       return;
     }
     setPending(false);
@@ -200,6 +210,30 @@ export function SetupForm(props: {
         {props.identity ? `${props.identity.nickname}님, ` : ""}약속을 설정해 주세요.
       </p>
       <div className="mt-6 divide-y divide-line rounded-card border border-line bg-paper px-5 sm:px-6">
+        <Group title="약속 이름" desc="친구들이 보고 어떤 약속인지 알 수 있게 지어 주세요">
+          <input
+            id="title"
+            aria-label="약속 이름 입력"
+            className={FIELD}
+            value={title}
+            placeholder="예) 기말 스터디, 동아리 회식"
+            maxLength={PROMISE_TITLE_MAX * 2}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              clearError("title");
+            }}
+            aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? "title-error" : "title-hint"}
+          />
+          <p id="title-hint" className="mt-2 flex justify-between text-xs leading-5 text-sub">
+            <span>{PROMISE_TITLE_MAX}자까지</span>
+            <span className="tabular-nums">
+              {Array.from(normalizePromiseTitle(title)).length}/{PROMISE_TITLE_MAX}
+            </span>
+          </p>
+          <FieldError id="title-error" message={errors.title} />
+        </Group>
+
         <Group title="약속 날짜" desc="시작일 → 종료일 순서로 탭">
           <p
             className={`mb-3 ${range.start ? "text-lg font-extrabold text-ink tabular-nums" : "text-sm text-sub"}`}
@@ -362,7 +396,7 @@ function rangeText({ start, end }: DateRange): string {
   return "아직 고른 날짜가 없어요";
 }
 
-// 흰 카드 안의 한 묶음 (약속 날짜·하루 시간 범위·소요 시간·정원·응답 마감)
+// 흰 카드 안의 한 묶음 (약속 이름·약속 날짜·하루 시간 범위·소요 시간·정원·응답 마감)
 function Group(props: { title: string; desc?: string; aside?: ReactNode; children: ReactNode }) {
   const id = useId();
   return (

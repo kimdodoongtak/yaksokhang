@@ -83,6 +83,7 @@ export function PromiseRoom({
   useHeaderIdentity({ nickname: me.nickname, role: me.role });
   const [detail, setDetail] = useState<RoomDetail | null>(null);
   const [settings, setSettings] = useState<PromiseSettings | null>(null);
+  const [title, setTitle] = useState<string | null>(null); // 약속 이름 (R-43)
   // 저장·권한·연결 안내는 잠깐 떴다가 저절로 사라지는 알림으로 (약속행)
   const { toast, show: showToast, clear: clearToast } = useToast();
   const [offline, setOffline] = useState(false);
@@ -167,6 +168,7 @@ export function PromiseRoom({
         currentConfirmation: outcome.data.currentConfirmation,
       });
       setSettings(outcome.data.settings);
+      setTitle(outcome.data.title ?? null);
     }
   }, [polledDetail, takeDetail, mutate, onRelink]);
 
@@ -359,7 +361,7 @@ export function PromiseRoom({
                 <JourneyProgress stage={stage} />
               </div>
               {settings && (
-                <ScheduleCard settings={settings} statusLabel={statusLabel}>
+                <ScheduleCard title={title} settings={settings} statusLabel={statusLabel}>
                   {manager && detail && (
                     <HostMenu
                       embedded

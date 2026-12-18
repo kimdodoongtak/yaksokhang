@@ -107,6 +107,7 @@ test.describe("서버 422가 입력란에 표시", () => {
     const D = await seed.draft();
     const { page } = await app.open(D, D.hostToken, "방장");
     await expect(text(page, "새 약속 만들기")).toBeVisible({ timeout: 20_000 });
+    await page.getByLabel("약속 이름 입력", { exact: true }).fill("통합 테스트 약속");
     await pickCalendarDay(page, seoulDate(2));
     await pickCalendarDay(page, seoulDate(4));
     const message = await rewriteBody(page, `**/api/v1/promises/${D.promiseId}/start`, {

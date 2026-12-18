@@ -24,6 +24,7 @@ const AUTH = {
   now: NOW,
 };
 const BODY = {
+  title: "  기말   스터디 ",
   participantLimit: 8,
   dateRange: { startDate: "2026-11-10", endDate: "2026-11-20" },
   dailyTimeRange: { startTime: "09:00", endTime: "24:00" },
@@ -60,6 +61,7 @@ describe("POST /api/v1/promises/[promiseId]/start (STATE-API-02)", () => {
     startCollecting.mockResolvedValueOnce({
       kind: "ok",
       settings: input,
+      title: "기말 스터디",
       session: { expiresAt: sessionExpiresAt, now: NOW },
     });
 
@@ -69,6 +71,7 @@ describe("POST /api/v1/promises/[promiseId]/start (STATE-API-02)", () => {
     expect(await res.json()).toEqual({
       promiseId: PROMISE_ID,
       promiseStatus: "collecting",
+      title: "기말 스터디",
       settings: {
         participantLimit: 8,
         dateRange: { startDate: "2026-11-10", endDate: "2026-11-20" },
@@ -82,7 +85,8 @@ describe("POST /api/v1/promises/[promiseId]/start (STATE-API-02)", () => {
       `${COOKIE_PREFIX}tok${COOKIE_ATTRS}; Max-Age=${maxAge}`,
     );
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(startCollecting).toHaveBeenCalledWith(AUTH, input);
+    // 약속 이름은 앞뒤 공백을 지우고 연속 공백을 하나로 줄여 넘긴다 (R-43)
+    expect(startCollecting).toHaveBeenCalledWith(AUTH, input, "기말 스터디");
   });
 
   it.each([
@@ -116,6 +120,8 @@ describe("POST /api/v1/promises/[promiseId]/start (STATE-API-02)", () => {
     ["JSON 파싱 실패", "{participantLimit:"],
     ["오프셋 없는 마감", { ...BODY, votingDeadlineAt: "2026-11-09T18:00:00" }],
     ["필드 누락", { ...BODY, durationMinutes: undefined }],
+    ["약속 이름 누락", { ...BODY, title: undefined }],
+    ["약속 이름이 문자열이 아님", { ...BODY, title: 7 }],
   ])("%s → 400, 인증 성공했으므로 쿠키 갱신(인증 시점 기준)", async (_name, body) => {
     const res = await call(body);
     expect(res.status).toBe(400);

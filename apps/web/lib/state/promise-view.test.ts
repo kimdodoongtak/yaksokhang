@@ -10,6 +10,7 @@ function row(overrides: Partial<PromiseViewRow> = {}): PromiseViewRow {
     id: ID,
     status: "collecting",
     createdAt: at("2026-11-09T09:00:00.123+09:00"),
+    title: "기말 스터디",
     participantLimit: 8,
     dateRangeStart: "2026-11-20",
     dateRangeEnd: "2026-11-30",
@@ -48,6 +49,7 @@ describe("buildPromiseView (STATE-API-01 응답 조립)", () => {
     expect(view(row())).toEqual({
       promiseId: ID,
       promiseStatus: "collecting",
+      title: "기말 스터디",
       draftExpiresAt: null,
       draftExpired: false,
       settings: {
@@ -87,6 +89,7 @@ describe("buildPromiseView (STATE-API-01 응답 조립)", () => {
     const draft = row({
       status: "draft",
       createdAt: at("2026-11-10T11:50:00.700+09:00"),
+      title: null,
       participantLimit: null,
       dateRangeStart: null,
       dateRangeEnd: null,
@@ -101,6 +104,7 @@ describe("buildPromiseView (STATE-API-01 응답 조립)", () => {
       expect(body).toEqual({
         promiseId: ID,
         promiseStatus: "draft",
+        title: null,
         draftExpiresAt: "2026-11-10T12:00:00+09:00",
         draftExpired: false,
         settings: {

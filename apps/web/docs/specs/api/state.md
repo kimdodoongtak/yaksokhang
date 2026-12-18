@@ -390,6 +390,7 @@ if (!response.ok) {
 
 | 이름                                                 | 명세                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                                              | string, 필수. 약속 이름(**2026-12-16 추가 — DECISION_CONFLICTS R-43**). 서버가 앞뒤 공백을 지우고 연속 공백을 하나로 줄인 뒤 1~30자(글자 기준)인지 검사한다. 문자열이 아니거나 없으면 400                                                                                                                            |
 | `participantLimit`                                   | integer, 필수. 방장 포함 2~30명이며 현재 active 인원 이상                                                                                                                                                                                                                                                            |
 | `dateRange.startDate`, `dateRange.endDate`           | YYYY-MM-DD, 필수. 양끝 포함. 달력에 실제로 있는 날짜. `startDate`는 판정 시각 기준 한국 시간 오늘 이후(오늘 허용, **2026-11-04 구현에서 추가 — DECISION_CONFLICTS R-12**). `startDate ≤ endDate`. `endDate`는 한국 시간 오늘부터 3개월 이내(달력의 월 단위로 계산, 그 달에 같은 날이 없으면 말일. 예: 11-30 → 02-28) |
 | `dailyTimeRange.startTime`, `dailyTimeRange.endTime` | HH:mm, 필수. 시작은 00:00~23:30, 종료는 00:30~24:00의 30분 경계이며 시작 분 값은 종료 분 값보다 작아야 함                                                                                                                                                                                                            |
@@ -397,7 +398,7 @@ if (!response.ok) {
 | `votingDeadlineAt`                                   | 오프셋(`Z` 또는 `±HH:mm`) 포함 ISO 8601, 필수. 오프셋이 없으면 400. 잠금 후 DB 시각보다 미래이고 마지막 후보 날짜 00:00(Asia/Seoul)보다 이전                                                                                                                                                                         |
 
 - `dateRangeLimitMonths`는 받지 않는다. 3개월은 서버 공통 제한값이다.
-- 형식 오류(필드 누락·타입·없는 날짜·없는 시각·오프셋 없는 마감)는 400 `INVALID_REQUEST`, 형식은 맞지만 규칙 위반은 422 `VALIDATION_FAILED`(`details.field`에 `participantLimit`·`dateRange`·`dailyTimeRange`·`durationMinutes`·`votingDeadlineAt` 중 첫 위반)이다.
+- 형식 오류(필드 누락·타입·없는 날짜·없는 시각·오프셋 없는 마감)는 400 `INVALID_REQUEST`, 형식은 맞지만 규칙 위반은 422 `VALIDATION_FAILED`(`details.field`에 `title`·`participantLimit`·`dateRange`·`dailyTimeRange`·`durationMinutes`·`votingDeadlineAt` 중 첫 위반)이다. 200 응답 본문 최상위에 저장된 `title`을 함께 돌려준다. STATE-API-01 응답 최상위에도 `title`(draft·이름 칸 이전 약속은 `null`)이 있다(R-43).
 
 ```json
 {

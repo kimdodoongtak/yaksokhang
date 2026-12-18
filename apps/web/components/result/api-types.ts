@@ -8,6 +8,7 @@ import type { Confirmation } from "@/lib/result/view";
 export type PromiseDetail = {
   promiseId: string;
   promiseStatus: string;
+  title: string | null; // 약속 이름 (R-43). 이름 칸 이전에 만든 약속은 null
   settings: PromiseSettings;
   currentConfirmation: Confirmation | null;
 };

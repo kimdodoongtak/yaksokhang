@@ -13,6 +13,7 @@ import {
 import { authenticatePromiseSession, withSessionCookie } from "@/lib/member/session-auth";
 import { noStore } from "@/lib/no-store";
 import { isAllowedOrigin } from "@/lib/origin";
+import { parsePromiseTitleField } from "@/lib/state/promise-title";
 import { startCollecting } from "@/lib/state/start-collecting";
 import { minuteToTime, parseStartSettings } from "@/lib/state/start-settings";
 import { toSeoulIsoString } from "@/lib/time/seoul";
@@ -48,9 +49,11 @@ async function handle(
       return withSessionCookie(invalidRequest(), auth);
     }
     const input = parseStartSettings(body);
-    if (!input) return withSessionCookie(invalidRequest(), auth);
+    // 약속 이름(R-43)은 설정 값과 따로 읽는다. 재조율·설정 변경은 이름을 받지 않기 때문이다
+    const title = parsePromiseTitleField((body as { title?: unknown } | null)?.title);
+    if (!input || title === null) return withSessionCookie(invalidRequest(), auth);
 
-    const result = await startCollecting(auth, input);
+    const result = await startCollecting(auth, input, title);
     const reply = (response: Response) => withSessionCookie(response, auth, result.session);
     switch (result.kind) {
       case "not_found":
@@ -73,6 +76,7 @@ async function handle(
           Response.json({
             promiseId: auth.promise.id,
             promiseStatus: "collecting",
+            title: result.title,
             settings: {
               participantLimit: s.participantLimit,
               dateRange: { startDate: s.startDate, endDate: s.endDate },

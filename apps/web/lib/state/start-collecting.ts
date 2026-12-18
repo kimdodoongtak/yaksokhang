@@ -8,6 +8,7 @@ import {
   type SettingsViolation,
   type StartSettingsInput,
 } from "./start-settings";
+import { validatePromiseTitle, type TitleViolation } from "./promise-title";
 
 // session: 응답 시점의 요청자 세션 expires_at(지워졌으면 null)과 판정 시각. 쿠키 Max-Age 계산용
 type SessionState = { session: { expiresAt: Date | null; now: Date } };
@@ -19,18 +20,20 @@ export type StartCollectingResult =
   | ({ kind: "forbidden" } & SessionState)
   | ({ kind: "invalid_state"; promiseStatus: string } & SessionState)
   | ({ kind: "draft_expired" } & SessionState)
-  | ({ kind: "validation_failed"; violation: SettingsViolation } & SessionState)
-  | ({ kind: "ok"; settings: StartSettingsInput } & SessionState);
+  | ({ kind: "validation_failed"; violation: SettingsViolation | TitleViolation } & SessionState)
+  | ({ kind: "ok"; settings: StartSettingsInput; title: string } & SessionState);
 
 type PromiseRow = { id: string; status: string; created_at: Date };
 
 // STATE-API-02 설정 완료와 모집 시작. auth는 authenticatePromiseSession 성공 결과
+// title은 parsePromiseTitleField를 거친 약속 이름(R-43). 화면 순서대로 설정 값보다 먼저 검증한다
 // 잠금 순서는 promise_links → promises (API_CONVENTIONS 4.1-3: draft를 물리 삭제할 수 있는 요청)
 // 판정 시각은 잠금 후 clock_timestamp() (4.2). 모든 분기는 정상 반환해 트랜잭션을 커밋한다
 // — 410의 만료 draft 삭제도 커밋되어야 하므로 오류 응답 분기에서 예외를 던지지 않는다
 export async function startCollecting(
   auth: PromiseSession,
   input: StartSettingsInput,
+  title: string,
 ): Promise<StartCollectingResult> {
   return prisma.$transaction(async (tx) => {
     const [link] = await tx.$queryRaw<{ id: string; created_at: Date }[]>`
@@ -81,12 +84,14 @@ export async function startCollecting(
     const activeCount = await tx.participant.count({
       where: { promiseId: promise.id, status: "active" },
     });
-    const violation = validateStartSettings(input, { now, activeCount });
+    const violation =
+      validatePromiseTitle(title) ?? validateStartSettings(input, { now, activeCount });
     if (violation) return { kind: "validation_failed", violation, ...current };
 
     await tx.promise.update({
       where: { id: promise.id },
       data: {
+        title,
         participantLimit: input.participantLimit,
         dateRangeStart: new Date(`${input.startDate}T00:00:00Z`),
         dateRangeEnd: new Date(`${input.endDate}T00:00:00Z`),
@@ -118,6 +123,7 @@ export async function startCollecting(
     return {
       kind: "ok",
       settings: input,
+      title,
       session: {
         expiresAt: requesterRefreshed ? refreshed.expiresAt : session.expiresAt,
         now,

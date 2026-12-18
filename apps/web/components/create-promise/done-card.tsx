@@ -89,7 +89,7 @@ export function DoneCard({
           가능한 시간을 함께 골라보세요.
         </p>
 
-        {/* 초대 티켓 (yaksok_hs invitation-ticket): 파란 띠 → 날짜 → 시간 정보 → 도장 → 점선 아래 바코드 */}
+        {/* 초대 티켓 (yaksok_hs invitation-ticket): 파란 띠 → 약속 이름 → 날짜 → 시간 정보 → 도장 → 점선 아래 바코드 */}
         <section
           aria-labelledby="invite-ticket-title"
           className="relative mt-7 overflow-hidden rounded-card border border-line bg-paper shadow-[0_8px_24px_#1f2b4308]"
@@ -104,7 +104,9 @@ export function DoneCard({
           </header>
 
           <div className="px-5">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 pt-6 pb-5">
+            {/* 약속 이름 (R-43) */}
+            <p className="pt-5 text-xl leading-snug font-extrabold break-keep">{settings.title}</p>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 pt-4 pb-5">
               <TicketDate label="가능한 시작일" ymd={dateRange.startDate} />
               <svg
                 aria-hidden="true"

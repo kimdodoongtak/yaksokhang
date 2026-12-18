@@ -82,6 +82,7 @@ test("약속 만들기부터 취소까지 한 약속의 전체 흐름 @smoke", a
     promiseId = (await hostRes.json()).promiseId;
     await expect(text(hp, "새 약속 만들기")).toBeVisible();
     await expect(text(hp, "설정 시간")).toBeVisible();
+    await hp.getByLabel("약속 이름 입력", { exact: true }).fill("통합 테스트 약속");
     // 날짜: 모레 ~ 4일 뒤 (마감 기본값 = 시작 전날 18:00, 약속행)
     await pickCalendarDay(hp, seoulDate(2));
     await pickCalendarDay(hp, seoulDate(4));

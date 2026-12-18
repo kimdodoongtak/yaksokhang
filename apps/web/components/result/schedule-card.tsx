@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { formatDuration } from "@/lib/create-promise/format";
 import type { PromiseSettings } from "@/lib/manage/settings-form";
 
-// 약속행 사이드바 「약속 일정」 카드: 파란 띠(상태) → 큰 날짜 범위 → 설정 네 줄 → (방장) 메뉴 버튼
+// 약속행 사이드바 「약속 일정」 카드: 파란 띠(상태) → 약속 이름 → 큰 날짜 범위 → 설정 네 줄 → (방장) 메뉴 버튼
+// 약속 이름(R-43)이 없는 예전 약속은 이름 줄 없이 날짜부터 보여 준다
 // 값은 상태 조회(STATE-API-01)의 settings 그대로다. 마감은 "+09:00" 한국 시간 문자열이라 글자를 그대로 잘라 쓴다
 function md(ymd: string): string {
   return `${ymd.slice(5, 7)}.${ymd.slice(8, 10)}`;
@@ -13,10 +14,12 @@ function deadlineLabel(value: string): string {
 }
 
 export function ScheduleCard({
+  title,
   settings,
   statusLabel,
   children,
 }: {
+  title: string | null;
   settings: PromiseSettings;
   statusLabel: string;
   children?: ReactNode; // 방장 메뉴(방장에게만)
@@ -31,6 +34,7 @@ export function ScheduleCard({
         </span>
       </div>
       <div className="px-5 pt-5 pb-5">
+        {title && <p className="mb-1.5 text-lg leading-snug font-extrabold break-keep">{title}</p>}
         <p className="text-[26px] leading-tight font-extrabold whitespace-nowrap tabular-nums">
           {dateRange.startDate === dateRange.endDate
             ? md(dateRange.startDate)

@@ -47,6 +47,7 @@ const INPUT = parseStartSettings({
   votingDeadlineAt: "2026-11-09T18:00:00+09:00",
 })!;
 const DEADLINE = new Date("2026-11-09T18:00:00+09:00");
+const TITLE = "기말 스터디";
 
 function queue(promise: { status?: string; created_at?: Date } | null, extended: string[] = []) {
   queryResults.push(
@@ -101,7 +102,7 @@ describe("startCollecting 잠금 후 세션·참여자 재확인 (R-31·R-22 정
     queue({}, ["s-1"]);
     tx.participantSession.findUnique.mockResolvedValueOnce(null);
 
-    const result = await startCollecting(AUTH, INPUT);
+    const result = await startCollecting(AUTH, INPUT, TITLE);
 
     expect(result).toEqual({ kind: "unauthenticated", session: { expiresAt: null, now: NOW } });
     expect(tx.participantSession.findUnique).toHaveBeenCalledWith(
@@ -115,7 +116,7 @@ describe("startCollecting 잠금 후 세션·참여자 재확인 (R-31·R-22 정
     queue({}, ["s-1"]);
     tx.participantSession.findUnique.mockResolvedValueOnce(lockedSession({ expiresAt: NOW }));
 
-    expect(await startCollecting(AUTH, INPUT)).toEqual({
+    expect(await startCollecting(AUTH, INPUT, TITLE)).toEqual({
       kind: "unauthenticated",
       session: { expiresAt: NOW, now: NOW },
     });
@@ -126,14 +127,14 @@ describe("startCollecting 잠금 후 세션·참여자 재확인 (R-31·R-22 정
     queue({}, ["s-1"]);
     tx.participantSession.findUnique.mockResolvedValueOnce(lockedSession({ status: "cancelled" }));
 
-    expect((await startCollecting(AUTH, INPUT)).kind).toBe("unauthenticated");
+    expect((await startCollecting(AUTH, INPUT, TITLE)).kind).toBe("unauthenticated");
     expect(tx.promise.update).not.toHaveBeenCalled();
   });
 
   it("잠금 후 세션이 다른 참여자·다른 약속 소속이면 unauthenticated", async () => {
     queue({}, ["s-1"]);
     tx.participantSession.findUnique.mockResolvedValueOnce(lockedSession({ promiseId: "other" }));
-    expect((await startCollecting(AUTH, INPUT)).kind).toBe("unauthenticated");
+    expect((await startCollecting(AUTH, INPUT, TITLE)).kind).toBe("unauthenticated");
   });
 
   it("잠금 후 최신 role이 member면 forbidden이고 쿠키는 다시 읽은 세션 기준", async () => {
@@ -143,7 +144,7 @@ describe("startCollecting 잠금 후 세션·참여자 재확인 (R-31·R-22 정
       lockedSession({ role: "member", expiresAt: later }),
     );
 
-    expect(await startCollecting(AUTH, INPUT)).toEqual({
+    expect(await startCollecting(AUTH, INPUT, TITLE)).toEqual({
       kind: "forbidden",
       session: { expiresAt: later, now: NOW },
     });
@@ -162,7 +163,7 @@ describe("startCollecting (STATE-API-02)", () => {
 
   it("링크 → 약속 순서로 FOR UPDATE 후 clock_timestamp()를 읽는다", async () => {
     queue({}, ["s-1"]);
-    await startCollecting(AUTH, INPUT);
+    await startCollecting(AUTH, INPUT, TITLE);
     const sql = tx.$queryRaw.mock.calls.map((c) =>
       (c[0] as unknown as string[]).join("?").replace(/\s+/g, " "),
     );
@@ -174,16 +175,18 @@ describe("startCollecting (STATE-API-02)", () => {
   it("성공: 설정·collecting·분 값(1440)을 한 번에 저장하고 active 유효 세션만 마감 + 7일로 갱신", async () => {
     queue({}, ["s-1", "s-2"]);
 
-    const result = await startCollecting(AUTH, INPUT);
+    const result = await startCollecting(AUTH, INPUT, TITLE);
 
     expect(result).toEqual({
       kind: "ok",
       settings: INPUT,
+      title: TITLE,
       session: { expiresAt: new Date(DEADLINE.getTime() + 7 * DAY), now: NOW },
     });
     expect(tx.promise.update).toHaveBeenCalledWith({
       where: { id: PROMISE_ID },
       data: {
+        title: TITLE,
         participantLimit: 8,
         dateRangeStart: new Date("2026-11-10T00:00:00Z"),
         dateRangeEnd: new Date("2026-11-20T00:00:00Z"),
@@ -207,13 +210,13 @@ describe("startCollecting (STATE-API-02)", () => {
 
   it("요청자 세션이 잠금 사이에 만료돼 갱신되지 않았으면 쿠키는 원래 만료 기준", async () => {
     queue({}, ["s-2"]);
-    const result = await startCollecting(AUTH, INPUT);
+    const result = await startCollecting(AUTH, INPUT, TITLE);
     expect(result.session).toEqual({ expiresAt: SESSION_EXPIRES, now: NOW });
   });
 
   it("잠금 후 약속이 없으면(다른 요청이 정리) not_found, 쿠키 삭제", async () => {
     queue(null);
-    expect(await startCollecting(AUTH, INPUT)).toEqual({
+    expect(await startCollecting(AUTH, INPUT, TITLE)).toEqual({
       kind: "not_found",
       session: { expiresAt: null, now: NOW },
     });
@@ -221,7 +224,7 @@ describe("startCollecting (STATE-API-02)", () => {
 
   it("잠금 후 cancelled → cancelled, 저장 없음", async () => {
     queue({ status: "cancelled" });
-    expect((await startCollecting(AUTH, INPUT)).kind).toBe("cancelled");
+    expect((await startCollecting(AUTH, INPUT, TITLE)).kind).toBe("cancelled");
     expect(tx.promise.update).not.toHaveBeenCalled();
   });
 
@@ -232,14 +235,14 @@ describe("startCollecting (STATE-API-02)", () => {
   ])("잠금 후 최신 role=%s·status=%s → %s, 저장 없음", async (role, status, kind) => {
     queue({});
     tx.participantSession.findUnique.mockResolvedValueOnce(lockedSession({ role, status }));
-    expect((await startCollecting(AUTH, INPUT)).kind).toBe(kind);
+    expect((await startCollecting(AUTH, INPUT, TITLE)).kind).toBe(kind);
     expect(tx.promise.update).not.toHaveBeenCalled();
   });
 
   it("방장이 아니면 만료 draft여도 삭제하지 않고 forbidden", async () => {
     queue({ created_at: new Date(NOW.getTime() - 10 * MIN) });
     tx.participantSession.findUnique.mockResolvedValueOnce(lockedSession({ role: "member" }));
-    expect((await startCollecting(AUTH, INPUT)).kind).toBe("forbidden");
+    expect((await startCollecting(AUTH, INPUT, TITLE)).kind).toBe("forbidden");
     expect(calls).not.toContain("promise.delete");
   });
 
@@ -247,7 +250,7 @@ describe("startCollecting (STATE-API-02)", () => {
     "%s(재요청 포함) → invalid_state",
     async (status) => {
       queue({ status });
-      expect(await startCollecting(AUTH, INPUT)).toEqual({
+      expect(await startCollecting(AUTH, INPUT, TITLE)).toEqual({
         kind: "invalid_state",
         promiseStatus: status,
         session: { expiresAt: SESSION_EXPIRES, now: NOW },
@@ -258,13 +261,13 @@ describe("startCollecting (STATE-API-02)", () => {
 
   it("draft 10분 경계: 1ms 전은 진행", async () => {
     queue({ created_at: new Date(NOW.getTime() - 10 * MIN + 1) }, ["s-1"]);
-    expect((await startCollecting(AUTH, INPUT)).kind).toBe("ok");
+    expect((await startCollecting(AUTH, INPUT, TITLE)).kind).toBe("ok");
   });
 
   it("정확히 10분 지난 draft는 세션 → 방장 → 약속 순서로 지우고 draft_expired를 정상 반환(커밋)한다", async () => {
     queue({ created_at: new Date(NOW.getTime() - 10 * MIN) });
 
-    const result = await startCollecting(AUTH, INPUT);
+    const result = await startCollecting(AUTH, INPUT, TITLE);
 
     expect(result).toEqual({ kind: "draft_expired", session: { expiresAt: null, now: NOW } });
     expect(calls.slice(3)).toEqual([
@@ -284,7 +287,7 @@ describe("startCollecting (STATE-API-02)", () => {
   it("규칙 위반이면 아무것도 저장하지 않고 validation_failed", async () => {
     queue({});
     tx.participant.count.mockResolvedValueOnce(9); // 정원 8 < active 9
-    expect(await startCollecting(AUTH, INPUT)).toEqual({
+    expect(await startCollecting(AUTH, INPUT, TITLE)).toEqual({
       kind: "validation_failed",
       violation: {
         field: "participantLimit",
@@ -297,6 +300,23 @@ describe("startCollecting (STATE-API-02)", () => {
     expect(calls).not.toContain("UPDATE");
   });
 
+  it.each([
+    ["빈 이름", "", "약속 이름을 입력해 주세요."],
+    ["31자", "가".repeat(31), "약속 이름은 30자 이하로 입력해 주세요."],
+  ])(
+    "약속 이름이 %s이면 설정 값보다 먼저 title 위반, 저장 없음 (R-43)",
+    async (_n, title, message) => {
+      queue({});
+      tx.participant.count.mockResolvedValueOnce(9); // 정원 위반도 있지만 이름이 먼저다
+      expect(await startCollecting(AUTH, INPUT, title)).toEqual({
+        kind: "validation_failed",
+        violation: { field: "title", message },
+        session: { expiresAt: SESSION_EXPIRES, now: NOW },
+      });
+      expect(tx.promise.update).not.toHaveBeenCalled();
+    },
+  );
+
   it("마감 판정은 잠금 후 DB 시각 기준이다 (인증 시각이 아니라)", async () => {
     const late = new Date(DEADLINE.getTime()); // 잠금 대기 중 마감 시각에 도달
     queryResults.push(
@@ -308,7 +328,7 @@ describe("startCollecting (STATE-API-02)", () => {
     tx.participantSession.findUnique.mockResolvedValueOnce(
       lockedSession({ expiresAt: new Date(late.getTime() + DAY) }),
     );
-    const result = await startCollecting(AUTH, INPUT);
+    const result = await startCollecting(AUTH, INPUT, TITLE);
     expect(result.kind).toBe("validation_failed");
   });
 
@@ -316,6 +336,6 @@ describe("startCollecting (STATE-API-02)", () => {
     queue({});
     const failure = new Error("update failed");
     tx.promise.update.mockRejectedValueOnce(failure);
-    await expect(startCollecting(AUTH, INPUT)).rejects.toBe(failure);
+    await expect(startCollecting(AUTH, INPUT, TITLE)).rejects.toBe(failure);
   });
 });

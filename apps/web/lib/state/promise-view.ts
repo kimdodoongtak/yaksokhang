@@ -13,6 +13,7 @@ export type PromiseViewRow = {
   id: string;
   status: PromiseViewStatus; // DB status. cancelled는 호출 전에 걸러진다
   createdAt: Date;
+  title: string | null; // 약속행: 약속 이름(R-43). draft와 이름 칸 이전에 만든 약속은 null
   participantLimit: number | null;
   dateRangeStart: string | null; // YYYY-MM-DD
   dateRangeEnd: string | null;
@@ -27,6 +28,7 @@ export type PromiseViewRow = {
 export type PromiseViewBody = {
   promiseId: string;
   promiseStatus: PromiseViewStatus;
+  title: string | null;
   draftExpiresAt: string | null;
   draftExpired: boolean;
   settings: {
@@ -71,6 +73,7 @@ export function buildPromiseView(input: {
   return {
     promiseId: promise.id,
     promiseStatus: effectivePromiseStatus(promise.status, promise.votingDeadlineAt, now),
+    title: promise.title,
     draftExpiresAt: draftExpiresAt ? toSeoulIsoString(draftExpiresAt) : null,
     draftExpired: draftExpiresAt !== null && draftExpiresAt.getTime() <= now.getTime(),
     settings: buildSettingsView(promise),

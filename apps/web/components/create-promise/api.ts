@@ -78,6 +78,7 @@ export type MyParticipation = {
 };
 
 export type StartedSettings = {
+  title: string; // 약속 이름 (R-43). STATE-API-02 응답의 최상위 title을 화면에서 함께 들고 다닌다
   participantLimit: number;
   dateRange: { startDate: string; endDate: string };
   dailyTimeRange: { startTime: string; endTime: string };

@@ -31,6 +31,7 @@ function promiseRow(overrides: Record<string, unknown> = {}) {
   return {
     status: "collecting",
     created_at: CREATED,
+    title: "기말 스터디",
     participant_limit: 8,
     date_range_start: "2026-11-10",
     date_range_end: "2026-11-11",
@@ -164,6 +165,7 @@ describe("getPromiseDetail (STATE-API-01)", () => {
       const draft = promiseRow({
         status: "draft",
         created_at: at("2026-11-10T09:00:00+09:00"),
+        title: null,
         participant_limit: null,
         date_range_start: null,
         date_range_end: null,
@@ -180,6 +182,7 @@ describe("getPromiseDetail (STATE-API-01)", () => {
           id: PROMISE_ID,
           status: "draft",
           createdAt: at("2026-11-10T09:00:00+09:00"),
+          title: null,
           participantLimit: null,
           dateRangeStart: null,
           dateRangeEnd: null,
